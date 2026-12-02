@@ -1,7 +1,7 @@
 /* Study Quest service worker: lets the games open with no Wi-Fi after the first visit.
    Pages: network first (so updates show up), falling back to the saved copy.
    Other files: saved copy first, refreshed in the background. */
-var CACHE = "studyquest-v11";
+var CACHE = "studyquest-v13";
 var SCOPE = self.registration.scope;
 var PRECACHE = [
   "", "index.html", "manifest.webmanifest",
@@ -20,6 +20,10 @@ var PRECACHE = [
   "ave-maria/", "ave-maria/styles.css", "ave-maria/learn.css", "ave-maria/challenge.css", "ave-maria/data.js",
   "ave-maria/speech.js", "ave-maria/art.js", "ave-maria/games-learn.js", "ave-maria/games-challenge.js", "ave-maria/app.js",
   "ave-maria/catch.css", "ave-maria/window.css", "ave-maria/games-catch.js", "ave-maria/games-window.js",
+  "sentence-express/", "sentence-express/styles.css", "sentence-express/editor.css", "sentence-express/games.css", "sentence-express/markup.js",
+  "sentence-express/data.js", "sentence-express/bank-m1.js", "sentence-express/bank-m2.js", "sentence-express/bank-m3.js", "sentence-express/bank-m4.js",
+  "sentence-express/engine.js", "sentence-express/art.js", "sentence-express/editor.js", "sentence-express/widgets.js", "sentence-express/runner.js",
+  "sentence-express/games.js", "sentence-express/app.js",
   "spanish/", "social-studies-unit1/", "map-skills/", "northeast-states/",
   "european-exploration/", "european-exploration/styles.css", "european-exploration/data.js", "european-exploration/art.js", "european-exploration/game.js",
   "stars-galaxies/", "stars-galaxies/styles.css", "stars-galaxies/art-core.js", "stars-galaxies/art-stars.js", "stars-galaxies/art-galaxies.js",

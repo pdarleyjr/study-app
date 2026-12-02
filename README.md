@@ -20,6 +20,7 @@ The home page (`index.html`) shows two big grade cards:
 | First Americans & Cultural Regions | `social-studies-unit1/` | Social Studies Unit 1, Lessons 2 and 3. |
 | Map Skills Mission | `map-skills/` | Map parts, map types, symbols, scale, grids, and contour lines. |
 | Spanish Quest: ¿Cómo vivimos? | `spanish-unit2/` | 5th grade Spanish, *Descubre el español con Santillana E*, Unidad 2 (workbook pp. 19–32): housing, places and map directions, clothing/colors/prices, cleaning and household commands, community workers and ESTAR. Tonight's Study Mission, Quick Practice, 24-question Practice Test, 7-minute Morning Warm-Up. See "Spanish Quest files" below. |
+| Sentence Express | `sentence-express/` | 5th grade English: subordinate conjunctions (6.5), commas in a series and with and, but, or or (8.2, 8.3), and the Chapter 8 punctuation and capitalization review. Tap-to-punctuate editor, rail-yard games, Tonight's Plan, 23-question Big Run, Night Check and Sunrise Run. See "Sentence Express files" below. |
 | Ave María Quest | `ave-maria/` | 5th grade: recite the Ave María in Latin word for word (the class test is scored out of 31, one point per word). Tonight's Plan (~45 min with a break), learning games, challenge games, Test-day practice /31, Bedtime lock-in, Morning warm-up. See "Ave María Quest files" below. |
 | Spanish Days of the Week Adventure | `second-grade/spanish-days/` | 2nd grade: the seven days in Spanish (lunes–domingo), order, before/after, listening, parent-checked oral recitation, Monday Morning Quick Review. See `docs/spanish-days-rationale.md`. |
 
@@ -80,6 +81,18 @@ The home page (`index.html`) shows two big grade cards:
 - The Benchmark Challenge result goes to `StudyQuest.record("stars-galaxies", percent)`. Mission stars, skill mastery and missed questions live under the local key `studyquest:stars-galaxies:v1`.
 - The textbook's galaxy percentages (spiral/irregular/elliptical) are the textbook's claims, labelled that way in the game. Solar-system, comet, planet and model questions come from the benchmark itself and are marked as extra context because pages 137-143 do not teach them.
 
+## Sentence Express files (5th grade English, Voyages in English 6.5 and 8.1–8.11)
+
+- `sentence-express/markup.js`: each practice sentence is one correct string with light markup; the puzzle and the
+  answer key are derived from it, so they cannot drift apart. Grading is deterministic and word by word.
+- `sentence-express/data.js` (skills, plan, Big Run blueprint, abbreviations, item validation) and `bank-m1.js` …
+  `bank-m4.js` (original sentences for each mission; no textbook sentences or art).
+- `sentence-express/engine.js` (mastery, scheduling, set builders), `editor.js` (tap-only punctuation editor),
+  `widgets.js`, `runner.js`, `games.js`, `app.js`, `art.js` and styles.
+- Progress lives under `studyquest:sentence-express:v1`; the Big Run's first-try percent goes to
+  `StudyQuest.record("sentence-express", percent)`. The Sunrise Run (morning review) never expires.
+- Design and learning notes: `docs/sentence-express-contract.md`, `docs/sources/sentence-express-sources.md`.
+  Tests: `tests/sentence-express-*.test.js`.
 ## Ave María Quest files (5th grade, Latin prayer)
 
 - `ave-maria/data.js`: the prayer exactly as on the class test sheet (8 lines, 31 words, accents included), word
