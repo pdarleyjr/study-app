@@ -160,6 +160,7 @@ body.qk-express.sx-night{
 
 /* ---------- pencil ---------- */
 .sx-paper-list{list-style:decimal;padding-left:26px;display:grid;gap:14px}
+.sx-paper-task{display:block;font-size:.92rem;font-weight:800;margin-bottom:4px}
 .sx-paper{display:block;font-family:Georgia,"Iowan Old Style",serif;font-size:clamp(1.2rem,3.6vw,1.5rem);line-height:1.7;background:#fff;border:2px solid var(--qk-line);border-radius:14px;padding:10px 14px;background-image:repeating-linear-gradient(transparent 0 33px,#dfe6f7 33px 34px)}
 .sx-yesno{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .sx-yesno .qk-btn[aria-pressed="true"]{border-color:var(--sx-navy);background:var(--qk-accent-soft)}

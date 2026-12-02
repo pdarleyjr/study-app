@@ -679,10 +679,14 @@ test("build works against the real seed banks for every kind", () => {
       if (kind !== "sunrise" && kind !== "doorway") { assert.notEqual(it.pool, "m"); }
     });
   });
+  const para = D.bySkill("compound", "p").find((i) => i.type === "paragraph");
+  const combine = D.bySkill("compound", "p").find((i) => i.type === "combine");
+  assert.ok(para && combine, "the compound bank needs a combine item and a paragraph");
   const mixed = E.build("mixed", p, { skills: ["compound", "series", "sc-find"], n: 6, seed: 2 });
-  assert.ok(!mixed.includes("cmp-004"), "paragraph needs a combine answer first");
-  const after = run(p, [ev({ qid: "cmp-003", skill: "compound", family: "cmp-need", sec: "8.3" })], {});
-  assert.ok(E.build("block", after, { skills: ["compound"], n: 9, seed: 2 }).includes("cmp-004"));
+  assert.ok(!mixed.includes(para.id), "paragraph needs a combine answer first");
+  const after = run(p, [ev({ qid: combine.id, skill: "compound", family: combine.family, sec: "8.3" })], {});
+  const all = D.bySkill("compound", "p").length;
+  assert.ok(E.build("block", after, { skills: ["compound"], n: all, seed: 2 }).includes(para.id));
 });
 
 /* ---------- requeue ---------- */

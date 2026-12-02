@@ -96,7 +96,7 @@
           <h2>5th Grade Study Guides</h2>
           <p>Math, science, religion, reading, social studies, states &amp; capitals, map skills and Spanish. Test-prep missions with challenges at the end.</p>
           <div class="facts">
-            <span class="fact">📚 11 study adventures</span>
+            <span class="fact">📚 14 study adventures</span>
             <span class="fact best" id="fifth-played" hidden></span>
           </div>
           <a class="go" href="fifth-grade/">Open 5th grade guides&nbsp; →</a>
@@ -120,7 +120,7 @@
     document.addEventListener("DOMContentLoaded", function () {
       if (!window.StudyQuest) return;
       var all = StudyQuest.all();
-      var fifth = ["fractions-review", "sacraments-quest", "matter-lab", "wild-robot-quest", "math-mission", "stars-galaxies", "european-exploration", "northeast-states", "spanish", "social-studies-unit1", "map-skills"];
+      var fifth = ["sentence-express", "ave-maria", "spanish-unit2", "fractions-review", "sacraments-quest", "matter-lab", "wild-robot-quest", "math-mission", "stars-galaxies", "european-exploration", "northeast-states", "spanish", "social-studies-unit1", "map-skills"];
       var played = fifth.filter(function (id) { return all[id] && all[id].plays; }).length;
       var label = document.getElementById("fifth-played");
       if (label && played) { label.textContent = "🏆 " + played + " of " + fifth.length + " played"; label.hidden = false; }

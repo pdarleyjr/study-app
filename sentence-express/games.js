@@ -735,7 +735,7 @@
   var CASES = ["Series: 3 or more things", "Two engines joined by and, but or or", "Name spoken to, or yes/no", "No comma needed"];
   var CASE_WHY = [
     "A series of three or more needs commas, including the one before and.",
-    "Two engines joined by and, but or or need a comma before the joiner.",
+    "Two engines joined by and, but, or or need a comma before the joiner.",
     "Commas set off the name of the person spoken to, and yes or no.",
     "Two things joined by and, one engine with two verbs, or two subjects need no comma."
   ];
@@ -813,7 +813,7 @@
           box.appendChild(marked(["Pip packed jars", { m: "," }, " rope", { m: "," }, " and tape."]));
           box.appendChild(h("p", { class: "sxg-cap" }, "Packed what? Jars, rope, tape: direct objects. Three things, so commas. Only two (“jars and rope”)? No comma."));
         },
-        points: ["Two engines joined by and, but or or: comma before the joiner.", "One engine with two verbs or two subjects: no comma."]
+        points: ["Two engines joined by and, but, or or: comma before the joiner.", "One engine with two verbs or two subjects: no comma."]
       })
     ];
     skills.forEach(function (s) { steps.push(blockStep(e, s, names[s], {})); });
@@ -861,7 +861,7 @@
         var pick = shuffle(para).filter(function (it) { return !e.used[it.id]; })[0] || para[0];
         listStep(e, [pick.id], "Splice Shop: rewrite the paragraph")(next);
       },
-      finishStep(e, "A comma goes before and, but or or only between two engines. Not after a compound subject or verb.")
+      finishStep(e, "A comma goes before and, but, or or only between two engines. Not after a compound subject or verb.")
     ];
   });
 
@@ -1119,7 +1119,7 @@
     var steps = [
       introStep(e, {
         title: "Headlights on the capitals",
-        lead: "Capitals go on: the first word, the word I, names of particular people and places, days, months and holidays.",
+        lead: "Capitals go on: the first word, the word I, names of particular people and places, days, months, and holidays.",
         example: function (box) {
           box.appendChild(h("p", { class: "sxg-line" }, "On ", h("strong", { class: "sxg-lit" }, "Saturday"), ", ", h("strong", { class: "sxg-lit" }, "Dr. Park"), " and I rode the bus to the lake in ", h("strong", { class: "sxg-lit" }, "Ohio"), "."));
           box.appendChild(h("p", { class: "sxg-cap" }, "Lit: a day, a person’s title and name, a particular place, and the first word. Dark: “bus” and “lake” are common nouns."));
@@ -1128,7 +1128,7 @@
     ];
     if (entries.length) { steps.push(lightStep(e, entries)); }
     steps.push(blockStep(e, "capitals", "Headlights", { exclude: light }));
-    steps.push(finishStep(e, "Capitalize the first word, I, particular names, days, months and holidays. Common nouns like river and teacher stay small."));
+    steps.push(finishStep(e, "Capitalize the first word, I, particular names, days, months, and holidays. Common nouns like river and teacher stay small."));
     return steps;
   });
 
@@ -1175,7 +1175,7 @@
       quickPickStep(e, { title: "Pick the short form", lead: "Capital first. Period last (not for state codes).", items: abbrItems }),
       blockStep(e, "abbrev", "Type Case: abbreviations"),
       matchStep(e, { title: "Letter Station", lead: "Name each part of this letter.", tiles: shuffle(partsTiles), slots: letterSlots, layout: "list", done: "Heading, greeting, body, closing, signature." }),
-      quickPickStep(e, { title: "Fix the letter", lead: "Greeting, closing and address.", items: fixes }),
+      quickPickStep(e, { title: "Fix the letter", lead: "Greeting, closing, and address.", items: fixes }),
       blockStep(e, "letters", "Letter Station"),
       finishStep(e, "Short forms: capital first, period last. Letters: greeting and closing end with a comma; city, state ZIP.")
     ];

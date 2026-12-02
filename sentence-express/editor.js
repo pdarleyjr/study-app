@@ -310,7 +310,7 @@
       }
       if (cur === "abbr") {
         if (w.formLock) { return notNow("That short form is already written."); }
-        if (!w.form || !table || !table[w.form.full]) { return notNow("No short form for “" + wordPlain(i) + "”."); }
+        if (!w.form || !table || !table[w.form.full]) { return notNow("Nothing to shorten here: “" + wordPlain(i) + "”."); }
         return openAbbr(i);
       }
     }

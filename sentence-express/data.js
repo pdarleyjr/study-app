@@ -8,7 +8,7 @@
 
   var META = {
     title: "Sentence Express",
-    subtitle: "Punctuation, capitals and conjunctions",
+    subtitle: "Punctuation, capitals, and conjunctions",
     testDate: "2026-12-03",
     testDay: "Thursday, Dec 3",
     note: "Practice, not your teacher's test.",
@@ -49,10 +49,10 @@
   ];
 
   var MISSIONS = [
-    { id: "m1", title: "Clause Yard", skills: ["sc-terms", "sc-find", "sc-clauses", "sc-build"], games: ["hitches", "coupler"], blurb: "Engines, trailers and hitches: independent and dependent clauses." },
-    { id: "m2", title: "Comma Junction", skills: ["series", "series-job", "compound", "address-yesno"], games: ["casefiles", "splice"], blurb: "Series, joined sentences, names and yes or no." },
+    { id: "m1", title: "Clause Yard", skills: ["sc-terms", "sc-find", "sc-clauses", "sc-build"], games: ["hitches", "coupler"], blurb: "Engines, trailers, and hitches: independent and dependent clauses." },
+    { id: "m2", title: "Comma Junction", skills: ["series", "series-job", "compound", "address-yesno"], games: ["casefiles", "splice"], blurb: "Series, joined sentences, names, and yes or no." },
     { id: "m3", title: "Voices and Titles", skills: ["quotes", "titles", "end-types"], games: ["conductor", "shelf", "signal"], blurb: "Speech marks, titles and end marks." },
-    { id: "m4", title: "Mail Car", skills: ["apostrophe", "capitals", "abbrev", "letters"], games: ["patch", "headlights", "typecase"], blurb: "Apostrophes, capitals, abbreviations and letters." }
+    { id: "m4", title: "Mail Car", skills: ["apostrophe", "capitals", "abbrev", "letters"], games: ["patch", "headlights", "typecase"], blurb: "Apostrophes, capitals, abbreviations, and letters." }
   ];
 
   var GAMES = {
@@ -60,7 +60,7 @@
     hitches: { title: "Nine Hitches", blurb: "Rebuild the nine subordinate conjunctions." },
     coupler: { title: "Coupler Yard", blurb: "Find the hitch. Paint engines and trailers." },
     casefiles: { title: "Comma Case Files", blurb: "Name the comma case, then fix it." },
-    splice: { title: "Splice Shop", blurb: "Join sentences with and, but or or." },
+    splice: { title: "Splice Shop", blurb: "Join sentences with and, but, or or." },
     conductor: { title: "Quote Conductor", blurb: "Put every speech mark in its seat." },
     shelf: { title: "Shelf or Envelope", blurb: "Underline or quotation marks?" },
     signal: { title: "Signal Tower", blurb: "Pick the end mark and name the sentence." },
@@ -248,7 +248,7 @@
     }
     if (item.type === "combine") {
       if (!item.a || !item.b) { bad("combine needs a and b"); }
-      if (CONJ.coordinating.indexOf(item.conj) < 0) { bad("conj must be and, but or or"); }
+      if (CONJ.coordinating.indexOf(item.conj) < 0) { bad("conj must be and, but, or or"); }
       var cw = checkSentence("ans", item.ans, bad);
       if (cw && cw.map(function (x) { return x.t; }).indexOf(item.conj) < 0) { bad("ans does not contain " + item.conj); }
       if (!(item.strip || []).length) { bad("combine needs strip types"); }

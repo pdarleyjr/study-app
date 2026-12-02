@@ -198,17 +198,17 @@
     "sc-find": { lines: ["Look for one of the nine hitch words. It is the first word of the trailer.", "Check that a subject and verb follow it. Some hitch words, like after, can also start a short phrase (after lunch)."], ex: ["Nova hummed <b>while</b> she painted the fence."] },
     "sc-clauses": { lines: ["Cover the trailer. The engine still makes sense alone.", "Cover the engine. The trailer leaves you waiting, so it cannot stand alone."], ex: [TAG("engine") + " We cheered " + TAG("trailer") + " when the team scored."] },
     "sc-build": { lines: ["A finished sentence needs an engine. A trailer alone is only a fragment.", "A dependent clause that comes first is followed by a comma. At the end, no comma."], ex: ["When the bell rang, we lined up.", "We lined up when the bell rang."] },
-    series: { lines: ["Three or more items in a row: put a comma after each item except the last, including before and or or.", "Only two items joined by and or or: no comma."], ex: ["We packed maps, snacks, and water.", "We packed maps and water."] },
-    "series-job": { lines: ["Ask what job the items do. A series can be nouns, verbs or adjectives.", "Action verb + what? The items are direct objects.", "Who did it? Then the items are the subject."], ex: ["Mia packed a map, a compass, and a snack. (packed what?)", "Mia, Leo, and Jo cleaned the shed. (who cleaned?)", "The dog ran, jumped, and splashed. (verbs)"] },
-    compound: { lines: ["Two complete sentences joined by and, but or or: put a comma before the coupler.", "If the part after the coupler cannot stand alone (no new subject), do not add a comma."], ex: ["The rain stopped, and we went outside.", "We went outside and played tag."] },
-    "address-yesno": { lines: ["Set off the name of the person you are speaking to with a comma (or two commas in the middle).", "A comma follows yes or no at the start of a sentence."], ex: ["Maya, please close the door.", "Thanks for waiting, Sam.", "Yes, I can help."] },
+    series: { lines: ["Three or more items in a row: put a comma after each item except the last, including the one right before “and” or “or”.", "Only two items joined by “and” or “or”: no comma."], ex: ["We packed maps, snacks, and water.", "We packed maps and water."] },
+    "series-job": { lines: ["Ask what job the items do. A series can be nouns, verbs, adjectives, or adverbs.", "Action verb + what? The items are direct objects.", "Who did it? Then the items are the subject."], ex: ["Mia packed a map, a compass, and a snack. (packed what?)", "Mia, Leo, and Jo cleaned the shed. (who cleaned?)", "The dog ran, jumped, and splashed. (verbs)"] },
+    compound: { lines: ["Two complete sentences joined by and, but, or or: put a comma before the coupler.", "If the part after the coupler cannot stand alone (no new subject), do not add a comma."], ex: ["The rain stopped, and we went outside.", "We went outside and played tag."] },
+    "address-yesno": { lines: ["Set off the name of the person you are speaking to with a comma (or two commas in the middle).", "A comma follows Yes or No when it starts a sentence as an answer."], ex: ["Maya, please close the door.", "Thanks for waiting, Sam.", "Yes, I can help."] },
     quotes: { lines: ["Quotation marks go around the speaker's exact words.", "Commas and periods go inside the closing quotation mark.", "A question mark or exclamation point goes inside only when it belongs to the quote.", "Speaker first: put a comma before the quote. In a split quote, the second part starts with a small letter."], ex: ["“We can go,” said Dad.", "Dad said, “We can go.”", "“We can go,” said Dad, “after lunch.”"] },
     titles: { lines: ["Underline the title of a long work: book, magazine, newspaper, movie, play, TV series.", "Use quotation marks for a short work: article, story, poem, song, chapter, report.", "Capitalize the important words in a title."], ex: ["Our class read the poem “Rain Song.”", "We borrowed <u>The Lantern Road</u> from the library."] },
     "end-types": { lines: ["A statement ends with a period. A question ends with a question mark.", "An exclamation shows strong feeling and ends with an exclamation point.", "A command ends with a period (or an exclamation point for strong feeling).", "Read the first words: What time…? asks. What a…! shouts."], ex: ["What time is it?", "What a great catch!", "Please sit down."] },
     apostrophe: { lines: ["A contraction uses an apostrophe where letters were left out: don’t, it’s, we’ll.", "One owner: add ’s (the dog’s bone). A plural owner that ends in s: add only the apostrophe (the dogs’ bowls).", "A plain plural has no apostrophe (two dogs). Its (belonging to it) has none; it’s means it is."], ex: ["She didn’t forget the tickets.", "The two girls’ coats hung by the door."] },
-    capitals: { lines: ["Capitalize the first word of a sentence and the word I.", "Capitalize names of particular people, places, days, months and holidays.", "A family title with a name is capitalized (Aunt Rosa). Without the name it is not (my aunt).", "Do not capitalize seasons or ordinary words like street, city or river."], ex: ["On Friday, Aunt Rosa and I visited Tampa.", "My aunt lives on a quiet street."] },
-    abbrev: { lines: ["Most abbreviations start with a capital letter and end with a period: Dr., Mr., Ave., Jan., Mon.", "State codes use two capital letters and no periods: FL, TX, OH.", "N., S., E. and W. stand for north, south, east and west."], ex: ["Dr. Lee lives on Pine Ave. in Tampa, FL."] },
-    letters: { lines: ["A letter has a heading, a greeting, a body, a closing and a signature.", "Greeting: capitals, then a comma (Dear Aunt May,). Closing: only the first word is capital, then a comma (Your friend,).", "Use a comma between the city and the state code (Tampa, FL 33601) and between the day and the year (Dec. 3, 2026)."], ex: ["Dear Aunt May,", "Your friend,"] }
+    capitals: { lines: ["Capitalize the first word of a sentence and the word I.", "Capitalize names of particular people, places, days, months, and holidays.", "A family title with a name is capitalized (Aunt Rosa). Without the name it is not (my aunt).", "Do not capitalize seasons or ordinary words like street, city or river."], ex: ["On Friday, Aunt Rosa and I visited Tampa.", "My aunt lives on a quiet street."] },
+    abbrev: { lines: ["Most abbreviations start with a capital letter and end with a period: Dr., Mr., Ave., Jan., Mon.", "State codes use two capital letters and no periods: FL, TX, OH.", "N., S., E., and W. stand for north, south, east and west."], ex: ["Dr. Lee lives on Pine Ave. in Tampa, FL."] },
+    letters: { lines: ["A letter has a heading, a greeting, a body, a closing, and a signature.", "Greeting: capitals, then a comma (Dear Aunt May,). Closing: only the first word is capital, then a comma (Your friend,).", "Use a comma between the city and the state code (Tampa, FL 33601) and between the day and the year (Dec. 3, 2026)."], ex: ["Dear Aunt May,", "Your friend,"] }
   };
   function ruleFor(skill) {
     var sk = D.skill(skill), r = RULES[skill];
@@ -218,13 +218,13 @@
   window.SX_RULES = { get: ruleFor, skills: Object.keys(RULES) };
 
   var TRAPS = {
-    "sc-terms": "Is it one of the nine hitches, or is it and, but or or?", "sc-find": "Which word starts the part that cannot stand alone?",
+    "sc-terms": "Is it one of the nine hitches, or is it and, but, or or?", "sc-find": "Which word starts the part that cannot stand alone?",
     "sc-clauses": "Which part leaves you waiting: the engine or the trailer?", "sc-build": "Does the trailer come first? Then add a comma after it.",
     series: "Are there three or more items? Then put a comma before and, too.", "series-job": "Action verb + what? Those are direct objects.",
-    compound: "Could the words after and, but or or stand alone? Then add a comma.", "address-yesno": "Who is being spoken to? Does the sentence start with yes or no?",
+    compound: "Could the words after and, but, or or stand alone? Then add a comma.", "address-yesno": "Who is being spoken to? Does the sentence start with yes or no?",
     quotes: "Do the comma or period sit inside the closing quotation mark?", titles: "Is it long (underline) or short (quotation marks)?",
-    "end-types": "Is it telling, asking, commanding or shouting?", apostrophe: "Letters left out, or who owns it? Or is it just more than one?",
-    capitals: "Is it the name of one special person, place or day?", abbrev: "Capital and a period? State codes are two capitals.",
+    "end-types": "Is it telling, asking, commanding, or shouting?", apostrophe: "Letters left out, or who owns it? Or is it just more than one?",
+    capitals: "Is it the name of one special person, place, or day?", abbrev: "Capital and a period? State codes are two capitals.",
     letters: "Which comma belongs here: greeting, closing, or city and state?"
   };
 
@@ -688,8 +688,8 @@
       }
       if (step === 1) {
         setKids(body, card("sx-pen-h", [h("div", { class: "sx-card-head" }, icon("pencil", "sx-ico-lg"), h("h2", { id: "sx-pen-h" }, "Copy these onto paper")),
-          h("p", null, "Use a real pencil. Copy each sentence, then add every capital, comma, apostrophe and quotation mark it needs. Underline long titles."),
-          h("ol", { class: "sx-paper-list" }, items.map(function (it) { return h("li", null, h("span", { class: "sx-paper", html: M.cleanHtml(M.puzzle(it).start) })); })),
+          h("p", null, "Use a real pencil. Copy each sentence, then fix it: add every capital, end mark, comma, apostrophe, quotation mark, and short form it needs. Underline long titles."),
+          h("ol", { class: "sx-paper-list" }, items.map(function (it) { return h("li", null, h("span", { class: "sx-muted sx-paper-task" }, it.prompt), h("span", { class: "sx-paper", html: M.cleanHtml(M.puzzle(it).start) })); })),
           h("div", { class: "qk-row" }, h("button", { type: "button", class: "qk-btn qk-btn-primary", onclick: function () { step = 2; persist(); paint(); focusId("sx-pen2-h"); } }, "I fixed all three. Show the answers →"))]));
       } else {
         setKids(body, card("sx-pen2-h", [h("h2", { id: "sx-pen2-h", tabindex: "-1" }, "Check your paper"),
