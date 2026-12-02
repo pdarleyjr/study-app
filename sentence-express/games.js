@@ -846,7 +846,7 @@
       var ids = mixedIds(e, skills, 6);
       mixedWithCases(e, ids)(next);
     });
-    steps.push(finishStep(e, "Three or more needs commas. Two engines need a comma before the joiner. Two things or two verbs need none."));
+    steps.push(finishStep(e, "Lists of three or more need commas. Two engines need a comma before the joiner. Two things or two verbs need none."));
     return steps;
   });
 
@@ -1054,7 +1054,7 @@
       }),
       quickPickStep(e, { title: "Why is it there?", lead: "Decide the job before you place anything.", items: items }),
       blockStep(e, "apostrophe", "Patch Shop"),
-      finishStep(e, "Apostrophes mark missing letters or ownership, never a plain plural. its = belongs to it; it’s = it is.")
+      finishStep(e, "Apostrophes mark missing letters or ownership. “Its” shows ownership. “It’s” means “it is” or “it has.”")
     ];
   });
 
