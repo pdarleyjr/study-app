@@ -303,7 +303,7 @@
   function normRun(r) {
     if (!r || typeof r !== "object" || Array.isArray(r) || typeof r.key !== "string" || !Array.isArray(r.ids)) { return null; }
     return { key: r.key, ids: r.ids.filter(function (x) { return typeof x === "string"; }).slice(0, 60), mode: typeof r.mode === "string" ? r.mode : "",
-      form: r.form === "B" ? "B" : (r.form === "A" ? "A" : null), obj: r.obj && typeof r.obj === "object" ? r.obj : null };
+      form: r.form === "B" ? "B" : (r.form === "A" ? "A" : null), plan: typeof r.plan === "string" ? r.plan : null, obj: r.obj && typeof r.obj === "object" ? r.obj : null };
   }
   /* d.runs is a map keyed by route key; an old single d.run is migrated into it. */
   function normRuns(d) {

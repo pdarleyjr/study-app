@@ -63,6 +63,20 @@
       h("div", { class: "sxg-headrow" }, h("strong", { class: "sxg-gname" }, meta.title), e.stepEl),
       h("div", { class: "qk-bar sxg-bar", "aria-hidden": "true" }, e.barFill));
     e.stage = h("div", { class: "sxg-stage" });
+    // A second tap in the same spot can land on an answer after its button changed screens.
+    var lastTap;
+    e.stage.addEventListener("click", function (event) {
+      if (!event.detail) { return; }
+      var button = event.target.closest("button, select");
+      if (!button) { return; }
+      if (lastTap && !e.stage.contains(lastTap.button) && event.timeStamp - lastTap.at < 350 &&
+          Math.abs(event.clientX - lastTap.x) < 22 && Math.abs(event.clientY - lastTap.y) < 22) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+      lastTap = { button: button, at: event.timeStamp, x: event.clientX, y: event.clientY };
+    }, true);
     e.live = h("div", { class: "qk-sr", role: "status", "aria-live": "polite" });
     e.root.appendChild(e.head); e.root.appendChild(e.stage); e.root.appendChild(e.live);
     mount.appendChild(e.root);
@@ -359,7 +373,9 @@
               cont.hidden = false; try { cont.focus(); } catch (x) { /* ignore */ }
             } else {
               misses++; queue.push(queue.shift());
-              fb.className = "sxg-fb is-try"; fb.textContent = "Not quite — " + cur.why + " That card will come back.";
+              fb.className = "sxg-fb is-try";
+              fb.textContent = "Not quite. " + cur.why + (queue.length === 1 ? " Try this card again." : " That card will come back.");
+              if (queue.length === 1) { cont.textContent = "Try this card again"; }
               locked = true;
               Array.prototype.forEach.call(row.querySelectorAll("button"), function (x) { x.disabled = true; });
               cont.hidden = false; try { cont.focus(); } catch (y) { /* ignore */ }
@@ -427,7 +443,7 @@
     }
     var handle = null, closed = false;
     try {
-      handle = RUN.start(box, { ids: ids, avoid: Object.keys(done), mode: "practice", ctx: e.c2, title: label || e.title, onDone: function (summary) {
+      handle = RUN.start(box, { ids: ids, avoid: Object.keys(e.used).concat(Object.keys(done)), mode: "practice", ctx: e.c2, title: label || e.title, onDone: function (summary) {
         if (closed) { return; }
         closed = true;
         if (summary) {
@@ -453,6 +469,7 @@
       var st = e.state(skill);
       var n = opts.n || ((st && st.clean >= 1) ? 2 : 4);
       var ids = skillIds(e, skill, n, opts.exclude);
+      ids.forEach(function (id) { e.used[id] = true; });
       var pos = 0;
       function more() {
         if (e.dead) { return; }
@@ -565,9 +582,9 @@
         title: "Say what they mean",
         lead: "Pick the word that fits each gap.",
         rows: [
-          { pre: "An", choices: ["independent", "dependent"], answer: 0, post: "clause can stand alone as a sentence.", why: "An independent clause can stand alone." },
-          { pre: "A", choices: ["independent", "dependent"], answer: 1, post: "clause cannot stand alone.", why: "A dependent clause cannot stand alone." },
-          { pre: "A subordinate conjunction begins a", choices: ["dependent", "independent"], answer: 0, post: "clause.", why: "A hitch begins a dependent clause." },
+          { label: "Clause that can stand alone", choices: ["An independent", "A dependent"], answer: 0, post: "clause can stand alone as a sentence.", why: "An independent clause can stand alone." },
+          { label: "Clause that cannot stand alone", choices: ["An independent", "A dependent"], answer: 1, post: "clause cannot stand alone.", why: "A dependent clause cannot stand alone." },
+          { pre: "A subordinate conjunction begins", choices: ["a dependent", "an independent"], answer: 0, post: "clause.", why: "A hitch begins a dependent clause." },
           { pre: "A coupler (and, but, or) can join two", choices: ["independent", "dependent"], answer: 0, post: "clauses.", why: "A coupler joins two independent clauses." }
         ],
         done: "Engines stand alone. Trailers need an engine."
@@ -838,11 +855,19 @@
      ===================================================================== */
   make("splice", function (e) {
     var drill = [
-      { parts: ["The bakery opened at six and the line wrapped around the corner."], ask: "Put a comma before “and”?", choices: ["Yes: two engines", "No comma"], answer: 0, why: "“The line wrapped…” is a whole sentence, so a comma goes before “and”.", hint: "Could each side stand alone?" },
+      { parts: ["The bakery opened at six and the line wrapped around the corner."], ask: "Put a comma before “and”?", choices: ["Yes: two engines", "No comma"], answer: 0, why: "“The bakery opened at six” and “the line wrapped around the corner” can both stand alone. Put a comma before “and.”", hint: "Could each side stand alone?" },
       { parts: ["Juno found a seat and opened her book."], ask: "Put a comma before “and”?", choices: ["Yes: two engines", "No comma"], answer: 1, why: "Juno did both things. One subject, two verbs: no comma.", hint: "Who does the second action?" },
-      { parts: ["We wanted to swim but the pool was closed."], ask: "Put a comma before “but”?", choices: ["Yes: two engines", "No comma"], answer: 0, why: "“The pool was closed” can stand alone, so a comma goes before “but”.", hint: "Does the second part have its own subject and verb?" },
+      { parts: ["We wanted to swim but the pool was closed."], ask: "Put a comma before “but”?", choices: ["Yes: two engines", "No comma"], answer: 0, why: "“We wanted to swim” and “the pool was closed” can both stand alone. Put a comma before “but.”", hint: "Does each side have its own subject and verb?" },
       { parts: ["Dad and Jo painted the shed."], ask: "Put a comma before “and”?", choices: ["Yes: two engines", "No comma"], answer: 1, why: "“Dad and Jo” is one subject. No comma inside a compound subject.", hint: "What comes after “and”: a new sentence or a name?" }
     ];
+    var compound = e.D.bySkill("compound", "p");
+    var paragraph = shuffle(compound.filter(function (it) { return it.type === "paragraph"; }))[0];
+    if (paragraph) {
+      paragraph.parts.forEach(function (part) { if (part.id) { e.used[part.id] = true; } });
+    }
+    var pairs = shuffle(compound.filter(function (it) {
+      return it.type === "combine" && !e.used[it.id];
+    })).slice(0, 4).map(function (it) { return it.id; });
     return [
       introStep(e, {
         title: "Two engines, one coupler",
@@ -853,23 +878,9 @@
         }
       }),
       quickPickStep(e, { title: "Engine check", lead: "Decide before you join anything.", items: shuffle(drill) }),
-      function (next) {
-        var nt = 4;
-        var ids = skillIds(e, "compound", 10).filter(function (id) { return itemOf(e, id).type === "combine"; });
-        if (ids.length < 2) {
-          ids = shuffle(e.D.bySkill("compound", "p").filter(function (it) { return it.type === "combine"; })).map(function (it) { return it.id; });
-        }
-        ids = ids.slice(0, nt);
-        listStep(e, ids, "Splice Shop: join the pair")(next);
-      },
-      function (next) {
-        var para = e.D.bySkill("compound", "p").filter(function (it) { return it.type === "paragraph"; });
-        var st = e.state("compound");
-        if (!para.length) { next(); return; }
-        var pick = shuffle(para).filter(function (it) { return !e.used[it.id]; })[0] || para[0];
-        listStep(e, [pick.id], "Splice Shop: rewrite the paragraph")(next);
-      },
-      finishStep(e, "A comma goes before and, but, or or only between two engines. Not after a compound subject or verb.")
+      listStep(e, pairs, "Splice Shop: join the pair"),
+      listStep(e, paragraph ? [paragraph.id] : [], "Splice Shop: rewrite the paragraph"),
+      finishStep(e, "When “and,” “but,” or “or” joins two parts, use a comma before the joining word if both parts can stand alone. Lists of three or more items have their own comma rule.")
     ];
   });
 
@@ -894,8 +905,8 @@
   var PATTERNS = [
     { id: "last", name: "Tag last", ex: ["“The gate is stuck", { m: "," }, "” said Ravi."], note: "The speaker tag comes last. The comma goes INSIDE the closing quotation mark." },
     { id: "first", name: "Tag first", ex: ["Ravi said", { m: "," }, " “The gate is stuck", { m: "." }, "”"], note: "Comma after the tag. The period goes INSIDE the closing quotation mark." },
-    { id: "end", name: "Question or exclamation", ex: ["“Is the gate stuck", { m: "?" }, "” asked Ravi."], note: "A ? or ! stays inside the quote. The tag after it starts with a small letter." },
-    { id: "split", name: "Split quote", ex: ["“The gate", { m: "," }, "” said Ravi", { m: "," }, " “is stuck.”"], note: "Two pieces of one sentence. Commas on both sides of the tag. The second piece starts small." }
+    { id: "end", name: "Question or exclamation", ex: ["“Is the gate stuck", { m: "?" }, "” asked Ravi."], note: "A ? or ! that belongs to the quote stays inside it. Start the tag with a small letter unless it begins with a name or I." },
+    { id: "split", name: "Split quote", ex: ["“The gate", { m: "," }, "” said Ravi", { m: "," }, " “is stuck.”"], note: "Two pieces of one sentence. Commas on both sides of the tag. The second piece starts with a small letter, except for I and names." }
   ];
 
   make("conductor", function (e) {
@@ -982,7 +993,7 @@
         cards: shuffle(u.concat(q))
       }),
       blockStep(e, "titles", "Mark the title in the sentence"),
-      finishStep(e, "Long works are underlined (italics if typed). Short pieces get quotation marks. Capitalize the important words.")
+      finishStep(e, "Long works are underlined (italics if typed). Short pieces get quotation marks. Capitalize the first word, the last word, and the important words.")
     ];
   });
 
@@ -1030,7 +1041,7 @@
       pa("The ", "bakery’s", " door stuck.", 1, "The door belongs to the bakery. ’s shows ownership."),
       pa("Four ", "jars", " sat on the shelf.", 2, "“jars” only means more than one. No apostrophe.")
     ]);
-    items.push({ parts: ["The cat licked ___ paw."], ask: "Which word fits: its or it’s?", choices: ["its (belongs to it)", "it’s (it is)"], answer: 0, why: "“its” shows ownership with no apostrophe. “it’s” always means “it is”.", hint: "Try “it is” in the gap. Does it work?" });
+    items.push({ parts: ["The cat licked ___ paw."], ask: "Which word fits: its or it’s?", choices: ["its (belongs to it)", "it’s (it is or it has)"], answer: 0, why: "“its” shows ownership with no apostrophe. “It’s” means “it is” or “it has.”", hint: "Try “it is” in the gap. Does it work?" });
     return [
       introStep(e, {
         title: "An apostrophe has only two jobs",
@@ -1124,6 +1135,7 @@
         return { text: low, up: M.fullWord(c), need: !!x.cap };
       }) });
       light[id] = true;
+      e.used[id] = true;
     });
     var steps = [
       introStep(e, {

@@ -57,10 +57,11 @@ test("morning list is newest first and swaps Big Run misses for a practice sibli
 });
 
 test("runs are stored per key and an old single run migrates", () => {
-  const runs = S.normRuns({ runs: { bigrun: { key: "bigrun", ids: ["a"], obj: { pos: 3 } }, "car/series": { key: "car/series", ids: ["b"] }, bad: { key: "other", ids: [] } },
+  const runs = S.normRuns({ runs: { bigrun: { key: "bigrun", ids: ["a"], plan: "bigrun", obj: { pos: 3 } }, "car/series": { key: "car/series", ids: ["b"] }, bad: { key: "other", ids: [] } },
     run: { key: "night", ids: ["c"], mode: "night" } });
   assert.deepEqual(Object.keys(runs).sort(), ["bigrun", "car/series", "night"]);
   assert.equal(runs.bigrun.obj.pos, 3);
+  assert.equal(runs.bigrun.plan, "bigrun");
   const migrated = S.normRuns({ run: { key: "bigrun", ids: ["x"] } });
   assert.deepEqual(migrated.bigrun.ids, ["x"]);
   assert.deepEqual(S.normRuns(null), {});
@@ -70,7 +71,7 @@ test("runs are stored per key and an old single run migrates", () => {
 const app = fs.readFileSync(path.join(__dirname, "../sentence-express/app.js"), "utf8");
 
 test("the shell hands a saved run to the runner unchanged, so a finished run is not re-asked", () => {
-  assert.match(app, /ids = run\.ids; resume = run\.obj;/);
+  assert.match(app, /ids = run\.ids;\s+resume = run\.obj;/);
 });
 
 test("app.js wiring: save:true, per-key runs, no single run slot, Last results nesting", () => {

@@ -39,6 +39,7 @@
 .sx-fb-why{font-weight:700}
 .sx-fb-do{font-weight:900!important;color:var(--sx-amber-ink)}
 .sx-q .sx-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:stretch;margin-top:14px;position:sticky;bottom:0;padding:10px 0 max(8px,env(safe-area-inset-bottom));background:linear-gradient(to top,#fff 70%,rgba(255,255,255,0));z-index:3}
+.sx-q .sx-fb{scroll-margin-bottom:calc(90px + env(safe-area-inset-bottom))}
 .sx-q .sx-actions .qk-btn{flex:1 1 160px;min-height:56px;font-size:1.1rem}
 .sx-twin{margin:10px 0 0;background:#fff;border:2px solid var(--sx-line);border-radius:14px;padding:6px 14px}
 .sx-twin-k{margin:.3em 0;font-weight:900;color:var(--qk-muted,#5c6680);font-size:.9rem}
@@ -223,10 +224,10 @@
 .sx-slot-t.is-fixed{border-color:var(--sx-amber);box-shadow:0 0 0 4px var(--sx-amber)}
 .sx-slot-hint{color:#98a1b8;font-size:1.1rem;font-weight:800}
 .sx-bank{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.sx-wg .sx-tile{appearance:none;font:inherit;font-size:26px;font-weight:900;color:var(--sx-navy);min-width:56px;height:60px;padding:0 14px;border-radius:12px;border:3px solid var(--sx-navy);background:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 var(--sx-navy)}
-.sx-wg .sx-tile:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 var(--sx-navy)}
-.sx-wg .sx-tile.is-used{opacity:.3;box-shadow:none}
-.sx-slot-t:focus-visible,.sx-wg .sx-tile:focus-visible,.sx-choice:focus-visible,.sx-tw:focus-visible,.sx-pw:focus-visible,.sx-pen:focus-visible,.sx-wg .sx-card:focus-visible,.sx-bin:focus-visible,.sx-ask-b:focus-visible,.sx-link:focus-visible{outline:4px solid var(--qk-focus,#d89800);outline-offset:2px}
+.sx-wg .sx-wtile{appearance:none;font:inherit;font-size:26px;font-weight:900;color:var(--sx-navy);min-width:56px;height:60px;padding:0 14px;border-radius:12px;border:3px solid var(--sx-navy);background:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 var(--sx-navy)}
+.sx-wg .sx-wtile:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 var(--sx-navy)}
+.sx-wg .sx-wtile.is-used{opacity:.3;box-shadow:none}
+.sx-slot-t:focus-visible,.sx-wg .sx-wtile:focus-visible,.sx-choice:focus-visible,.sx-tw:focus-visible,.sx-pw:focus-visible,.sx-pen:focus-visible,.sx-wg .sx-card:focus-visible,.sx-bin:focus-visible,.sx-ask-b:focus-visible,.sx-link:focus-visible{outline:4px solid var(--qk-focus,#d89800);outline-offset:2px}
 
 /* ask sub-question and combine */
 .sx-ask{margin:8px 0}

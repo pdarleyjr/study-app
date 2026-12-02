@@ -366,7 +366,7 @@
         tray.textContent = "";
         order.forEach(function (bi) {
           var tile = bank[bi], on = used(bi);
-          var b = h("button", { type: "button", class: "sx-tile" + (on ? " is-used" : ""), "aria-label": "tile " + say(tile.t) + (on ? ", already used" : ""), disabled: on || locked || null,
+          var b = h("button", { type: "button", class: "sx-wtile" + (on ? " is-used" : ""), "aria-label": "tile " + say(tile.t) + (on ? ", already used" : ""), disabled: on || locked || null,
             onclick: function () {
               if (locked || used(bi)) { return; }
               var k = target(tile.t);

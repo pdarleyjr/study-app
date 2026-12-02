@@ -201,8 +201,8 @@
     quotes: { lines: ["Quotation marks go around the speaker's exact words.", "Commas and periods go inside the closing quotation mark.", "A question mark or exclamation point goes inside only when it belongs to the quote.", "Speaker first: put a comma before the quote. If the second part of a split quote continues the same sentence, start it with a small letter (except I and names). A new sentence starts with a capital."], ex: ["“We can go,” said Dad.", "Dad said, “We can go.”", "“We can go,” said Dad, “after lunch.”"] },
     titles: { lines: ["Underline the title of a long work: book, magazine, newspaper, movie, play, TV series.", "Use quotation marks for a short work: article, story, poem, song, chapter, report.", "Capitalize the first word, the last word, and the important words in a title."], ex: ["Our class read the poem “Rain Song.”", "We borrowed <u>The Lantern Road</u> from the library."] },
     "end-types": { lines: ["A statement (declarative) tells something. It ends with a period.", "A question (interrogative) asks something. It ends with a question mark.", "An exclamation (exclamatory) shows strong feeling. It ends with an exclamation point.", "A command or request (imperative) ends with a period (or an exclamation point for strong feeling).", "Read the first words: What time…? asks. What a…! shouts."], ex: ["What time is it?", "What a great catch!", "Please sit down."] },
-    apostrophe: { lines: ["A contraction uses an apostrophe where letters were left out: don’t, it’s, we’ll.", "One owner: add ’s (the dog’s bone). A plural owner that ends in s: add only the apostrophe (the dogs’ bowls).", "A plain plural has no apostrophe (two dogs). Its (belonging to it) has none; it’s means it is."], ex: ["She didn’t forget the tickets.", "The two girls’ coats hung by the door."] },
-    capitals: { lines: ["Capitalize the first word of a sentence and the word I.", "Capitalize names of particular people, places, days, months, and holidays.", "Capitalize a family word used as a name or before a name (Ask Mom. Call Aunt Rosa). Keep it small after a word like my, your, or our when no name follows (my aunt, my mom).", "Do not capitalize seasons or ordinary words like street, city, or river."], ex: ["On Friday, Aunt Rosa and I visited Tampa.", "My aunt lives on a quiet street."] },
+    apostrophe: { lines: ["A contraction uses an apostrophe where letters were left out: don’t, it’s, we’ll.", "One owner: add ’s (the dog’s bone). A plural owner ending in s takes only an apostrophe (the dogs’ bowls). Other plural owners take ’s (the men’s boots).", "A plain plural has no apostrophe (two dogs). Its (belonging to it) has none. It’s means it is or it has."], ex: ["She didn’t forget the tickets.", "The two girls’ coats hung by the door."] },
+    capitals: { lines: ["Capitalize the first word of a sentence and the word I.", "Capitalize names of particular people, places, days, months, and holidays.", "Capitalize a family word used as a name or before a name (Ask Mom. Call Aunt Rosa). Keep it small after a word like my, your, or our when no name follows (my aunt, my mom).", "Capitalize the name of a region (Snow fell in the North). Directions stay lowercase (Walk north two blocks).", "Do not capitalize seasons or ordinary words like street, city, or river."], ex: ["On Friday, Aunt Rosa and I visited Tampa.", "My aunt lives on a quiet street."] },
     abbrev: { lines: ["Most abbreviations start with a capital letter and end with a period: Dr., Mr., Ave., Jan., Mon.", "State codes use two capital letters and no periods: FL, TX, OH.", "N., S., E., and W. stand for north, south, east, and west."], ex: ["Dr. Lee lives on Pine Ave. in Tampa, FL."] },
     letters: { lines: ["A letter has a heading, a greeting, a body, a closing, and a signature.", "Greeting: capitals, then a comma (Dear Aunt May,). Closing: only the first word is capital, then a comma (Your friend,).", "Use a comma between the city and the state code (Tampa, FL 33601) and between the day and the year (Dec. 3, 2026)."], ex: ["Dear Aunt May,", "Your friend,"] }
   };
@@ -243,6 +243,7 @@
         save(function (x) {
           x.progress = eng("recordAnswer", [x.progress, e], x.progress);
           x.missed = D.shell.missedAfter(x.missed, e, D.byId);
+          if (e.mode === "test" && !e.firstCorrect) { delete x.runs.fix; }
         });
       },
       award: function (points, label) { state.earned += Math.max(0, Math.round(+points || 0)); return award(points, label); },
@@ -343,7 +344,12 @@
     }
   }
   function runScreen(r, cfg) {
-    var key = routeKey(r), bk = backFor(r), state = { earned: 0, finished: false, dead: false };
+    var key = routeKey(r), existing = get().runs[key], plan = inPlan(r);
+    if (!plan && existing && existing.plan) {
+      var resumedRoute = { name: r.name, arg: r.arg, plan: existing.plan };
+      if (inPlan(resumedRoute)) { r = resumedRoute; }
+    }
+    var bk = backFor(r), state = { earned: 0, finished: false, dead: false };
     var ctx = makeCtx(key, state, bk), mount = h("div", { class: "sx-run" }), banner = h("div", { class: "sx-resume", hidden: true });
     var runner = null;
     show([h("div", { class: "sx-frame" + (cfg.theme ? " is-" + cfg.theme : "") }, bar(bk, cfg.title), banner, mount)], cfg.title, { screen: r.name, theme: cfg.theme });
@@ -362,22 +368,29 @@
     }
     function begin(fresh) {
       var run = get().runs[key], ids, resume = null;
-      if (!fresh && run && run.ids.length) { ids = run.ids; resume = run.obj; }
+      if (!fresh && run && run.ids.length) {
+        ids = run.ids;
+        resume = run.obj;
+        if (plan && run.plan !== r.plan) { save(function (x) { x.runs[key].plan = r.plan; }); }
+      }
       else {
         var made = cfg.build();
         ids = made.ids;
         if (!ids.length) { setKids(mount, h("section", { class: "sx-card sx-fallback", role: "status" }, h("h2", null, cfg.emptyTitle || "Nothing to practice here yet"), h("p", { class: "sx-muted" }, cfg.emptyText || "Try another part of the train. Your progress is safe."),
           h("div", { class: "qk-row" }, h("a", { class: "qk-btn qk-btn-primary", href: cfg.emptyHref || "#home" }, cfg.emptyLabel || "Train map")))); return; }
-        save(function (x) { x.runs[key] = { key: key, ids: ids, mode: cfg.mode, form: made.form || null, obj: null }; });
+        save(function (x) { x.runs[key] = { key: key, ids: ids, mode: cfg.mode, form: made.form || null, plan: r.plan, obj: null }; });
       }
       if (resume) {
-        setKids(banner, [h("p", null, "Welcome back. Picking up right where you left off."), h("button", { type: "button", class: "qk-btn qk-btn-ghost", onclick: function () { clearRun(key); route(); } }, "Start over")]);
+        setKids(banner, [h("p", null, "Welcome back. Picking up right where you left off."), h("button", { type: "button", class: "qk-btn qk-btn-ghost", onclick: function () {
+          clearRun(key);
+          var target = href(r.name, r.arg, r.plan);
+          if (location.hash !== target) { location.hash = target; } else { route(); }
+        } }, "Start over")]);
         banner.hidden = false;
       }
       setKids(mount, []);
       runner = startRunner(mount, cfg, ctx, ids, resume, finished);
     }
-    var existing = get().runs[key];
     if (cfg.intro && !(existing && existing.ids.length)) {
       setKids(mount, cfg.intro(function () { begin(true); }));
     } else { begin(false); }
@@ -478,6 +491,7 @@
     save(function (x) {
       x.tests = x.tests.concat([entry]).slice(-12);
       x.missed = D.shell.missedAfterRun(x.missed, entry.missed);
+      if (entry.missed.length) { delete x.runs.fix; }
       x.formNext = entry.form === "A" ? "B" : "A";
     });
   }
@@ -570,12 +584,20 @@
     }
     if (name === "fix") {
       if (!get().missed.length) {
+        clearRun("fix");
         var comp0 = completeRoute(r), bk0 = backFor(r);
         show([h("div", { class: "sx-frame" }, bar(bk0, "Fix My Misses"), finishNode({ title: "Nothing to fix", noScore: true, note: "No misses are waiting. The yard is clear." }, r, comp0))], "Fix My Misses", { screen: "fix" });
         return null;
       }
       return runScreen(r, { title: "Fix My Misses", mode: "fix", build: function () { return { ids: build("fix", { missed: get().missed.slice(-12).reverse() }) }; },
-        after: function (s, c) { return [simpleSummary(s, c.state, "Misses fixed", "Fixing is how it sticks. This never changes your Big Run score.", { r: c.r, comp: completeRoute(c.r), noScore: true })]; } });
+        after: function (s, c) {
+          var left = get().missed.length;
+          var more = left ? h("div", { class: "qk-row" },
+            h("button", { type: "button", class: "qk-btn qk-btn-ghost", onclick: route }, "Fix more misses (" + left + " left)")) : null;
+          return [simpleSummary(s, c.state, left ? "Fix round done" : "Misses fixed",
+            "Every fix helps the rule stick. Your Big Run score stays the same.",
+            { r: c.r, comp: completeRoute(c.r), noScore: true, extra: more })];
+        } });
     }
     if (name === "top") {
       return runScreen(r, { title: "Top four skills", mode: "practice", build: function () { return { ids: build("top", {}) }; },
@@ -684,7 +706,12 @@
       if (step === 1) {
         setKids(body, card("sx-pen-h", [h("div", { class: "sx-card-head" }, icon("pencil", "sx-ico-lg"), h("h2", { id: "sx-pen-h" }, "Copy these onto paper")),
           h("p", null, "Use a real pencil. Copy each sentence, then fix it: add every capital, end mark, comma, apostrophe, quotation mark, and short form it needs. Underline long titles."),
-          h("ol", { class: "sx-paper-list" }, items.map(function (it) { return h("li", null, h("span", { class: "sx-muted sx-paper-task" }, it.prompt), h("span", { class: "sx-paper", html: M.cleanHtml(M.puzzle(it).start) })); })),
+          h("ol", { class: "sx-paper-list" }, items.map(function (it) {
+            var task = (it.prompt || "").replace(" If not, stamp No marks needed.", "");
+            return h("li", null, h("span", { class: "sx-muted sx-paper-task" }, task),
+              h("span", { class: "sx-paper", html: M.cleanHtml(M.puzzle(it).start) }),
+              it.ask ? h("span", { class: "sx-muted sx-paper-task" }, it.ask.label + " (write one): " + it.ask.choices.join(", ")) : null);
+          })),
           h("div", { class: "qk-row" }, h("button", { type: "button", class: "qk-btn qk-btn-primary", onclick: function () { step = 2; persist(); paint(); focusId("sx-pen2-h"); } }, "I fixed all three. Show the answers →"))]));
       } else {
         setKids(body, card("sx-pen2-h", [h("h2", { id: "sx-pen2-h", tabindex: "-1" }, "Check your paper"),
@@ -692,7 +719,9 @@
           h("ol", { class: "sx-paper-list" }, items.map(function (it) {
             var fam = D.families()[it.family] || {}, why = it.why || fam.why || "", yes = got[it.id] === true, no = got[it.id] === false;
             function mark(v) { got[it.id] = v; persist(); paint(); }
-            return h("li", null, h("span", { class: "sx-paper", html: M.cleanHtml(M.puzzle(it).target) }), why ? h("p", { class: "sx-why" }, why) : null,
+            return h("li", null, h("span", { class: "sx-paper", html: M.cleanHtml(M.puzzle(it).target) }),
+              it.ask ? h("p", { class: "sx-clean sx-ask-ans" }, it.ask.label + ": ", h("b", null, it.ask.choices[it.ask.answer])) : null,
+              why ? h("p", { class: "sx-why" }, why) : null,
               h("div", { class: "sx-yesno", role: "group", "aria-label": "Did you get this one right?" },
                 h("button", { type: "button", class: "qk-btn qk-btn-ghost", "aria-pressed": yes ? "true" : "false", onclick: function () { mark(true); } }, yes ? "✓ I got it right" : "I got it right"),
                 h("button", { type: "button", class: "qk-btn qk-btn-ghost", "aria-pressed": no ? "true" : "false", onclick: function () { mark(false); } }, no ? "● Not yet" : "Not yet")));
@@ -796,11 +825,11 @@
         h("a", { class: "sx-link", href: kind === "short" ? "#plan/short" : "#plan" }, "See all the steps"))], "sx-lead");
   }
   function bigRunCard() {
-    var t = get().tests, last = t[t.length - 1], best = t.reduce(function (a, x) { return Math.max(a, x.pct); }, 0), next = get().formNext, running = !!get().runs.bigrun;
+    var d = get(), t = d.tests, last = t[t.length - 1], best = t.reduce(function (a, x) { return Math.max(a, x.pct); }, 0), next = d.formNext, running = d.runs.bigrun;
     return card("sx-big-h", [h("div", { class: "sx-card-head" }, icon("bigrun", "sx-ico-lg"), h("h2", { id: "sx-big-h" }, "The Big Run")),
       h("p", { class: "sx-muted" }, D.EXAM.total + " questions like a chapter review. Practice, not your teacher's test."),
       t.length ? h("p", { class: "sx-stats" }, h("span", null, "Best ", h("b", null, best + "%")), h("span", null, "Last ", h("b", null, last.pct + "%")), h("span", null, "Next form ", h("b", null, next))) : h("p", { class: "sx-muted" }, "Form " + next + " is up next. You will see your misses with the fix circled."),
-      h("div", { class: "qk-row" }, h("a", { class: "qk-btn qk-btn-primary", href: "#bigrun" }, running ? "Continue the Big Run" : "Start the Big Run"), t.length ? h("a", { class: "qk-btn qk-btn-ghost", href: "#bigrun/results" }, "Last results") : null)]);
+      h("div", { class: "qk-row" }, h("a", { class: "qk-btn qk-btn-primary", href: href("bigrun", "", running && running.plan) }, running ? "Continue the Big Run" : "Start the Big Run"), t.length ? h("a", { class: "qk-btn qk-btn-ghost", href: "#bigrun/results" }, "Last results") : null)]);
   }
   function morningCards() {
     var a = card("sx-sun-h", [h("div", { class: "sx-card-head" }, icon("sunrise", "sx-ico-lg"), h("div", null, h("span", { class: "sx-tag" }, "Tomorrow morning"), h("h2", { id: "sx-sun-h" }, "Sunrise Run"))),

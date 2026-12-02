@@ -184,6 +184,33 @@ test("runner: a non-test run with save:true saves, and resume continues at the e
   assert.equal(events2.length, 0, "no answers re-recorded");
 });
 
+test("runner: a second tap does not use a try, and a saved retry still counts as corrected after reload", () => {
+  widgetLog = [];
+  const id = ids5()[0];
+  let saved;
+  const ctx = { saveRun: (snapshot) => { saved = snapshot; } };
+  const first = start([id], "practice", { save: true }, ctx);
+  widgetLog[0].state = { v: "wrong" };
+  widgetLog[0].onChange();
+  const check = btn(first.mount, "sx-check");
+  check.click();
+  assert.equal(check.disabled, true);
+  check.click();
+  assert.equal(first.events.length, 0);
+  assert.equal(saved.pos, 0);
+  assert.equal(saved.retry[id].attempt, 2);
+  first.run.destroy();
+
+  const resumed = start([id], "practice", { save: true, resume: saved });
+  const widget = widgetLog[1];
+  widget.state = { v: "right" };
+  widget.onChange();
+  btn(resumed.mount, "sx-check").click();
+  assert.equal(resumed.events[0].firstCorrect, false);
+  assert.equal(resumed.events[0].correctedAfter, true);
+  resumed.run.destroy();
+});
+
 test("runner: a saved run whose last item was checked but Finish not pressed finishes at once", () => {
   const ids = ids5();
   const saved = { kind: "sx-run", mode: "practice", ids, pos: ids.length, answers: ids.map((id) => ({ qid: id, firstCorrect: true, hintUsed: false })), states: {}, missedFam: {}, missedId: {}, bonus: {} };

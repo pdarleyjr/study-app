@@ -33,7 +33,7 @@ function load(runStub) /* kept for future driving tests */ {
 
 test("source guards: answered ids skipped, serial comma lists, headlights capital form, typecase hints", () => {
   assert.match(SRC, /!done\[id\]/);
-  assert.match(SRC, /avoid: Object\.keys\(done\)/);
+  assert.match(SRC, /avoid: Object\.keys\(e\.used\)\.concat\(Object\.keys\(done\)\)/);
   assert.match(SRC, /, and " \+ list\[list\.length - 1\]/);
   assert.match(SRC, /up: M\.fullWord\(c\)/);
   assert.match(SRC, /This is a state code\./);

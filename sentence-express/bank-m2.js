@@ -37,7 +37,7 @@
       "job-role": { skill: "series-job", side: null, hint: "Find the verb. How is the series connected to it?", why: "A series can be a subject, predicate, object, or subject complement." },
       "job-frame": { skill: "series-job", side: null, hint: "In each choice, what is the verb, and what is the series doing?", why: "The same words can do different jobs in different sentences." },
 
-      "compound-need": { skill: "compound", side: "need", hint: "Could the words after the conjunction stand alone as a sentence?", why: "Both sides can stand alone, so a comma goes before the conjunction." },
+      "compound-need": { skill: "compound", side: "need", hint: "Could the words on both sides of the conjunction stand alone as sentences?", why: "Both sides can stand alone, so a comma goes before the conjunction." },
       "compound-mixed": { skill: "compound", side: "need", hint: "Which conjunction joins two parts that could each stand alone?", why: "A comma goes only where two full sentences join, not inside compound parts." },
       "compound-join": { skill: "compound", side: "need", hint: "Does the second idea add, contrast, or give a choice?", why: "And adds. But contrasts. Or gives a choice. A comma goes before that word." },
       "compound-subject": { skill: "compound", side: "leave", hint: "Could the words on each side of the conjunction stand alone?", why: "Two subjects share one verb. A compound subject takes no comma." },

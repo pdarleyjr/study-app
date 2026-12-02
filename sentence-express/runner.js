@@ -24,7 +24,7 @@
     var fams = D.families();
 
     var queue = (opts.ids || []).filter(function (id) { return !!D.byId(id); });
-    var pos = 0, answers = [], states = {}, bonus = {}, famReturns = {};
+    var pos = 0, answers = [], states = {}, bonus = {}, famReturns = {}, retry = {};
     var missedFam = {}, missedId = {}, helpCount = 0, destroyed = false, current = null, timers = [];
 
     // resume a saved run (test mode, or any mode with save:true)
@@ -36,6 +36,7 @@
       states = rs.states || {};
       missedFam = rs.missedFam || {}; missedId = rs.missedId || {};
       bonus = rs.bonus || {};
+      famReturns = rs.famReturns || {}; retry = rs.retry || {};
     }
     (opts.missed || []).forEach(function (id) { var it = D.byId(id); if (it) { missedId[id] = true; missedFam[it.family] = true; } });
 
@@ -60,10 +61,11 @@
     function later(fn, ms) { timers.push(setTimeout(function () { if (!destroyed) { fn(); } }, ms)); }
 
     /* ---------- run bookkeeping ---------- */
-    function saveRun() {
+    function saveRun(nextPos) {
       if (!ctx.saveRun || !(TEST || opts.save)) { return; }
       try {
-        ctx.saveRun({ kind: "sx-run", mode: mode, ids: queue.slice(), pos: pos + 1, answers: answers.slice(), states: states, missedFam: missedFam, missedId: missedId, bonus: bonus, at: Date.now() });
+        ctx.saveRun({ kind: "sx-run", mode: mode, ids: queue.slice(), pos: nextPos, answers: answers.slice(), states: states, missedFam: missedFam, missedId: missedId,
+          bonus: bonus, famReturns: famReturns, retry: retry, at: Date.now() });
       } catch (e) { /* storage trouble must never stop the quiz */ }
     }
 
@@ -71,11 +73,21 @@
       if (!REQUEUE_MODES[mode]) { return; }
       var fam = item.family;
       if ((famReturns[fam] || 0) >= 2) { return; }
-      var before = queue.slice(), next = null;
+      var before = queue.slice(), next = null, exclude = {};
+      (opts.avoid || []).forEach(function (id) { exclude[id] = true; });
       if (ENG && typeof ENG.requeue === "function") {
-        try { next = ENG.requeue(before.slice(), pos, item.id, ctx.progress ? ctx.progress() : null, (item.id.length * 31 + pos) | 0); } catch (e) { next = null; }
+        try {
+          next = ENG.requeue(before, pos, item.id, ctx.progress ? ctx.progress() : null, (item.id.length * 31 + pos) | 0, { exclude: exclude });
+        } catch (e) { next = null; }
       } else {
-        var pool = D.items().filter(function (it) { return it.pool === "p" && it.id !== item.id && before.indexOf(it.id) < 0 && it.type !== "paragraph"; });
+        before.forEach(function (id) {
+          var queued = D.byId(id);
+          exclude[id] = true;
+          if (queued && queued.type === "paragraph") {
+            queued.parts.forEach(function (part) { if (part.id) { exclude[part.id] = true; } });
+          }
+        });
+        var pool = D.items().filter(function (it) { return it.pool === "p" && !exclude[it.id] && it.id !== item.id && it.type !== "paragraph"; });
         var pick = pool.filter(function (it) { return it.family === fam; })[0] || pool.filter(function (it) { return it.skill === item.skill; })[0];
         if (pick) { next = before.slice(); next.splice(Math.min(pos + 3, next.length), 0, pick.id); }
       }
@@ -100,7 +112,8 @@
         if (comeback && ctx.award) { try { ctx.award(comeback, "Comeback"); } catch (e) { /* keep going */ } }
       }
       if (!r.firstCorrect) { missedId[item.id] = true; missedFam[item.family] = true; if (!SCOUT) { requeue(item); } }
-      saveRun();
+      retry = {};
+      saveRun(pos + 1);
       paintHead();
       return { points: pts, comeback: comeback };
     }
@@ -159,7 +172,15 @@
         if (rung === "help" && M.decisions(item).length < 2) { rung = "solo"; }
       }
       var attempt = 1, phase = "answer", peeked = false, done = false, lastRes = null, placeBtn = null, task = null, qTimers = [], died = false;
+      var previous = retry[item.id], lastTried = null;
+      if (previous) { attempt = previous.attempt === 2 ? 2 : 1; peeked = previous.peeked === true; }
       var hintUsed = function () { return peeked || rung === "watch" || rung === "help"; };
+      function holdAttempt() {
+        // Paragraph parts use their own in-memory sequence inside a game.
+        if (o.silent) { return; }
+        retry[item.id] = { attempt: attempt, peeked: peeked };
+        saveRun(pos);
+      }
 
       var card = h("article", { class: "qk-q sx-q" });
       var chips = h("div", { class: "sx-chips" });
@@ -179,6 +200,7 @@
       if (!TEST && !SCOUT && (why || fam.why)) {
         peekBtn = h("button", { type: "button", class: "sx-link sx-peekbtn", "aria-expanded": "false", onclick: function () {
           peeked = true;
+          if (!done && phase === "answer") { holdAttempt(); }
           peekBox.hidden = false;
           peekBtn.setAttribute("aria-expanded", "true");
           peekBox.textContent = "";
@@ -197,7 +219,7 @@
 
       function setCheckState() {
         if (done || phase === "watch") { checkBtn.disabled = true; return; }
-        checkBtn.disabled = !(task && task.isReady());
+        checkBtn.disabled = !(task && task.isReady()) || (lastTried !== null && lastTried === JSON.stringify(task.getState()));
       }
       function onChange() {
         if (TEST) { nextBtn.disabled = !(task && task.isReady()); } else { setCheckState(); }
@@ -489,6 +511,10 @@
         return h("div", { class: "sx-twin" }, h("p", { class: "sx-twin-k" }, "Twin sentence — one small change flips the answer:"), h("p", { class: "sx-twin-s", html: html }));
       }
 
+      function bringFeedbackIntoView() {
+        try { fb.scrollIntoView({ block: "end", behavior: reduced ? "auto" : "smooth" }); } catch (e) { /* ok */ }
+      }
+
       function missed(res) {
         // final miss: the answer is shown, then he places the marks himself before Next
         var r = { firstCorrect: false, correctedAfter: false, hintUsed: hintUsed(), rung: rung, state: task.getState() };
@@ -503,7 +529,7 @@
         if (rebuild) { nodes.push(h("p", { class: "sx-fb-do" }, edit || combine ? "Now place the marks yourself, then press Next." : "The right answer is shown above. Now do it on the empty board, then press Next.")); }
         nodes.push(showPoints(extra));
         setFb("wrong", nodes);
-        try { fb.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" }); } catch (e) { /* ok */ }
+        lastTried = null;
         if (rebuild) {
           phase = "rebuild";
           lastRes = res;
@@ -512,10 +538,11 @@
           setCheckState();
           done = false;
         } else { done = true; task.lock(true); showNext(); }
+        bringFeedbackIntoView();
       }
 
       function onCheck() {
-        if (TEST) { return; }
+        if (TEST || checkBtn.disabled || done) { return; }
         var res = task.check();
         if (phase === "rebuild") {
           if (res.right) {
@@ -545,9 +572,12 @@
         }
         if (ONE_TRY[mode] || attempt >= 2) { return missed(res); }
         attempt = 2;
-        setFb("wrong", firstMissLines(res));
+        lastTried = JSON.stringify(task.getState());
+        holdAttempt();
+        setFb("wrong", firstMissLines(res).concat(h("p", null, "Change your answer to try again.")));
         checkBtn.textContent = "Check again";
-        QK.announce && QK.announce("Not quite. Look again.");
+        setCheckState();
+        bringFeedbackIntoView();
       }
 
       function onNextClick() {
@@ -568,6 +598,10 @@
         nextBtn.title = "Answer the question to go on.";
       }
 
+      if (attempt === 2) {
+        checkBtn.textContent = "Check again";
+        setFb("wrong", [h("p", null, "You have one try left on this question.")]);
+      }
       setCheckState();
       later(function () { prompt.focus({ preventScroll: false }); }, 30);
       function later(fn, ms) { qTimers.push(setTimeout(function () { if (!died) { fn(); } }, ms)); }

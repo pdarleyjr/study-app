@@ -103,6 +103,16 @@ test("normalize repairs bad fields and keeps good ones; it is idempotent and nev
   assert.deepEqual(E.normalize(n), n);
 });
 
+test("requeue skips both previously played items and parts reserved for a paragraph", () => {
+  const queue = ["compound-para"];
+  const exclude = Object.fromEntries(FD.bySkill("compound", "p")
+    .filter((it) => it.type === "edit").map((it) => [it.id, true]));
+  assert.deepEqual(E.requeue(queue, 0, "compound-para", E.newProgress(), 3, O({ exclude })), queue);
+  delete exclude["compound-001"];
+  assert.deepEqual(Array.from(E.requeue(queue, 0, "compound-para", E.newProgress(), 3, O({ exclude }))),
+    ["compound-para", "compound-001"]);
+});
+
 test("every API function survives garbage progress", () => {
   [null, "junk", 5, { v: 1, skills: { series: 3 } }].forEach((bad) => {
     assert.equal(E.skillState(bad, "series", T0, O()).state, "new");

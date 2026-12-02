@@ -520,10 +520,16 @@
     var done = num(returns[it.family], 0);
     if (done >= 2) { return queue; }
     var inQueue = {};
-    q.forEach(function (id) { inQueue[id] = true; });
+    q.forEach(function (id) {
+      inQueue[id] = true;
+      var queued = c.D.byId(id);
+      if (queued && queued.type === "paragraph") {
+        queued.parts.forEach(function (part) { if (part.id) { inQueue[part.id] = true; } });
+      }
+    });
     var pending = q.slice(pos + 1).filter(function (id) { var x = c.D.byId(id); return x && x.family === it.family; }).length;
     if (pending >= 2) { return queue; }
-    var sib = freshSibling(c, it, inQueue, null);
+    var sib = freshSibling(c, it, inQueue, opts && opts.exclude);
     if (!sib) { return queue; }
     var at = pos + 3 + (c.rng() < 0.5 ? 0 : 1);
     var next = q.slice();
