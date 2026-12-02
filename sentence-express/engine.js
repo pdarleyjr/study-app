@@ -252,7 +252,7 @@
     if (l.length) {
       var e = l[l.length - 1];
       if (e.rung === "watch") { return "help"; }
-      if (e.rung === "help") { return e.s === 1 ? "solo" : "help"; }
+      if (e.rung === "help") { return e.s > 0 ? "solo" : "help"; }
       return "solo";
     }
     if (sk.scout === 0) { return "watch"; }

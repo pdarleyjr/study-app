@@ -47,7 +47,7 @@
   }
   function normalize(d) {
     d = isObj(d) ? d : {};
-    var o = { v: 1, progress: null, plan: tickMap(d.plan), short: tickMap(d.short), breakStart: null, run: null, tests: [], points: Math.max(0, Math.floor(+d.points || 0)), missed: [], formNext: d.formNext === "B" ? "B" : "A" };
+    var o = { v: 1, progress: null, plan: tickMap(d.plan), short: tickMap(d.short), breakStart: null, runs: D.shell.normRuns(d), tests: [], points: Math.max(0, Math.floor(+d.points || 0)), missed: [], formNext: d.formNext === "B" ? "B" : "A" };
     var rawP = isObj(d.progress) ? d.progress : null;
     var np = eng("normalize", [rawP], null);
     o.progress = isObj(np) ? np : (rawP || eng("newProgress", [], null));
@@ -59,10 +59,6 @@
       });
     }
     if (Array.isArray(d.missed)) { o.missed = uniq(d.missed.filter(function (x) { return typeof x === "string" && x; })).slice(-40); }
-    if (isObj(d.run) && typeof d.run.key === "string" && Array.isArray(d.run.ids)) {
-      o.run = { key: d.run.key, ids: d.run.ids.filter(function (x) { return typeof x === "string"; }).slice(0, 60), mode: typeof d.run.mode === "string" ? d.run.mode : "",
-        form: d.run.form === "B" ? "B" : (d.run.form === "A" ? "A" : null), obj: d.run.obj && typeof d.run.obj === "object" ? d.run.obj : null };
-    }
     return o;
   }
   function get() { return normalize(store.get()); }
@@ -194,20 +190,20 @@
   /* ---------- rule book content (short, textbook-consistent, original examples) ---------- */
   var TAG = function (t) { return '<span class="sx-tag">' + t + "</span>"; };
   var RULES = {
-    "sc-terms": { lines: ["An independent clause (the engine) can stand alone as a sentence. A dependent clause (the trailer) cannot.", "A subordinate conjunction (the hitch) begins a dependent clause. The nine: after, as, before, once, since, when, whenever, while, until.", "And, but and or are couplers. They join two engines. They are not hitches."], ex: [TAG("trailer") + " after the bell rang", TAG("engine") + " We lined up."] },
+    "sc-terms": { lines: ["An independent clause (the engine) can stand alone as a sentence. A dependent clause (the trailer) cannot.", "A subordinate conjunction (the hitch) begins a dependent clause. The nine: after, as, before, once, since, when, whenever, while, until.", "And, but, and or are couplers (coordinating conjunctions). They join two engines. They are not hitches (subordinate conjunctions)."], ex: [TAG("trailer") + " after the bell rang", TAG("engine") + " We lined up."] },
     "sc-find": { lines: ["Look for one of the nine hitch words. It is the first word of the trailer.", "Check that a subject and verb follow it. Some hitch words, like after, can also start a short phrase (after lunch)."], ex: ["Nova hummed <b>while</b> she painted the fence."] },
     "sc-clauses": { lines: ["Cover the trailer. The engine still makes sense alone.", "Cover the engine. The trailer leaves you waiting, so it cannot stand alone."], ex: [TAG("engine") + " We cheered " + TAG("trailer") + " when the team scored."] },
     "sc-build": { lines: ["A finished sentence needs an engine. A trailer alone is only a fragment.", "A dependent clause that comes first is followed by a comma. At the end, no comma."], ex: ["When the bell rang, we lined up.", "We lined up when the bell rang."] },
     series: { lines: ["Three or more items in a row: put a comma after each item except the last, including the one right before “and” or “or”.", "Only two items joined by “and” or “or”: no comma."], ex: ["We packed maps, snacks, and water.", "We packed maps and water."] },
-    "series-job": { lines: ["Ask what job the items do. A series can be nouns, verbs, adjectives, or adverbs.", "Action verb + what? The items are direct objects.", "Who did it? Then the items are the subject."], ex: ["Mia packed a map, a compass, and a snack. (packed what?)", "Mia, Leo, and Jo cleaned the shed. (who cleaned?)", "The dog ran, jumped, and splashed. (verbs)"] },
-    compound: { lines: ["Two complete sentences joined by and, but, or or: put a comma before the coupler.", "If the part after the coupler cannot stand alone (no new subject), do not add a comma."], ex: ["The rain stopped, and we went outside.", "We went outside and played tag."] },
+    "series-job": { lines: ["Ask what job the items do. A series can be nouns, verbs, adjectives, or adverbs.", "Action verb + what? The items are direct objects.", "Who did it? Then the items are the subject.", "To whom or for whom, with no to or for written (Dad made Mia and Jo lunch)? Indirect objects.", "Right after a preposition such as in, of, or about? That is an object of a preposition.", "After is, are, or was, naming or describing the subject? Subject complement.", "Two or more verbs that share one subject? Compound predicate."], ex: ["Mia packed a map, a compass, and a snack. (packed what?)", "Mia, Leo, and Jo cleaned the shed. (who cleaned?)", "The dog ran, jumped, and splashed. (verbs)"] },
+    compound: { lines: ["Ask: do BOTH sides of and, but, or or have their own subject and verb, so each could stand alone as a sentence? Then put a comma before the coupler.", "If one side cannot stand alone, do not add a comma. That includes two subjects (Sage and Juniper watered the plants) and two verbs (We went outside and played tag)."], ex: ["The rain stopped, and we went outside.", "We went outside and played tag.", "My cousin and I built a rocket."] },
     "address-yesno": { lines: ["Set off the name of the person you are speaking to with a comma (or two commas in the middle).", "A comma follows Yes or No when it starts a sentence as an answer."], ex: ["Maya, please close the door.", "Thanks for waiting, Sam.", "Yes, I can help."] },
-    quotes: { lines: ["Quotation marks go around the speaker's exact words.", "Commas and periods go inside the closing quotation mark.", "A question mark or exclamation point goes inside only when it belongs to the quote.", "Speaker first: put a comma before the quote. In a split quote, the second part starts with a small letter."], ex: ["“We can go,” said Dad.", "Dad said, “We can go.”", "“We can go,” said Dad, “after lunch.”"] },
-    titles: { lines: ["Underline the title of a long work: book, magazine, newspaper, movie, play, TV series.", "Use quotation marks for a short work: article, story, poem, song, chapter, report.", "Capitalize the important words in a title."], ex: ["Our class read the poem “Rain Song.”", "We borrowed <u>The Lantern Road</u> from the library."] },
-    "end-types": { lines: ["A statement ends with a period. A question ends with a question mark.", "An exclamation shows strong feeling and ends with an exclamation point.", "A command ends with a period (or an exclamation point for strong feeling).", "Read the first words: What time…? asks. What a…! shouts."], ex: ["What time is it?", "What a great catch!", "Please sit down."] },
+    quotes: { lines: ["Quotation marks go around the speaker's exact words.", "Commas and periods go inside the closing quotation mark.", "A question mark or exclamation point goes inside only when it belongs to the quote.", "Speaker first: put a comma before the quote. If the second part of a split quote continues the same sentence, start it with a small letter (except I and names). A new sentence starts with a capital."], ex: ["“We can go,” said Dad.", "Dad said, “We can go.”", "“We can go,” said Dad, “after lunch.”"] },
+    titles: { lines: ["Underline the title of a long work: book, magazine, newspaper, movie, play, TV series.", "Use quotation marks for a short work: article, story, poem, song, chapter, report.", "Capitalize the first word, the last word, and the important words in a title."], ex: ["Our class read the poem “Rain Song.”", "We borrowed <u>The Lantern Road</u> from the library."] },
+    "end-types": { lines: ["A statement (declarative) tells something. It ends with a period.", "A question (interrogative) asks something. It ends with a question mark.", "An exclamation (exclamatory) shows strong feeling. It ends with an exclamation point.", "A command or request (imperative) ends with a period (or an exclamation point for strong feeling).", "Read the first words: What time…? asks. What a…! shouts."], ex: ["What time is it?", "What a great catch!", "Please sit down."] },
     apostrophe: { lines: ["A contraction uses an apostrophe where letters were left out: don’t, it’s, we’ll.", "One owner: add ’s (the dog’s bone). A plural owner that ends in s: add only the apostrophe (the dogs’ bowls).", "A plain plural has no apostrophe (two dogs). Its (belonging to it) has none; it’s means it is."], ex: ["She didn’t forget the tickets.", "The two girls’ coats hung by the door."] },
-    capitals: { lines: ["Capitalize the first word of a sentence and the word I.", "Capitalize names of particular people, places, days, months, and holidays.", "A family title with a name is capitalized (Aunt Rosa). Without the name it is not (my aunt).", "Do not capitalize seasons or ordinary words like street, city or river."], ex: ["On Friday, Aunt Rosa and I visited Tampa.", "My aunt lives on a quiet street."] },
-    abbrev: { lines: ["Most abbreviations start with a capital letter and end with a period: Dr., Mr., Ave., Jan., Mon.", "State codes use two capital letters and no periods: FL, TX, OH.", "N., S., E., and W. stand for north, south, east and west."], ex: ["Dr. Lee lives on Pine Ave. in Tampa, FL."] },
+    capitals: { lines: ["Capitalize the first word of a sentence and the word I.", "Capitalize names of particular people, places, days, months, and holidays.", "Capitalize a family word used as a name or before a name (Ask Mom. Call Aunt Rosa). Keep it small after a word like my, your, or our when no name follows (my aunt, my mom).", "Do not capitalize seasons or ordinary words like street, city, or river."], ex: ["On Friday, Aunt Rosa and I visited Tampa.", "My aunt lives on a quiet street."] },
+    abbrev: { lines: ["Most abbreviations start with a capital letter and end with a period: Dr., Mr., Ave., Jan., Mon.", "State codes use two capital letters and no periods: FL, TX, OH.", "N., S., E., and W. stand for north, south, east, and west."], ex: ["Dr. Lee lives on Pine Ave. in Tampa, FL."] },
     letters: { lines: ["A letter has a heading, a greeting, a body, a closing, and a signature.", "Greeting: capitals, then a comma (Dear Aunt May,). Closing: only the first word is capital, then a comma (Your friend,).", "Use a comma between the city and the state code (Tampa, FL 33601) and between the day and the year (Dec. 3, 2026)."], ex: ["Dear Aunt May,", "Your friend,"] }
   };
   function ruleFor(skill) {
@@ -220,9 +216,9 @@
   var TRAPS = {
     "sc-terms": "Is it one of the nine hitches, or is it and, but, or or?", "sc-find": "Which word starts the part that cannot stand alone?",
     "sc-clauses": "Which part leaves you waiting: the engine or the trailer?", "sc-build": "Does the trailer come first? Then add a comma after it.",
-    series: "Are there three or more items? Then put a comma before and, too.", "series-job": "Action verb + what? Those are direct objects.",
-    compound: "Could the words after and, but, or or stand alone? Then add a comma.", "address-yesno": "Who is being spoken to? Does the sentence start with yes or no?",
-    quotes: "Do the comma or period sit inside the closing quotation mark?", titles: "Is it long (underline) or short (quotation marks)?",
+    series: "Are there three or more items? Then put a comma before “and” too.", "series-job": "Action verb + what? Those are direct objects.",
+    compound: "Could BOTH sides of and, but, or or stand alone? Then add a comma.", "address-yesno": "Who is being spoken to? Does the sentence start with yes or no?",
+    quotes: "Does the comma or period sit inside the closing quotation mark?", titles: "Is it long (underline) or short (quotation marks)?",
     "end-types": "Is it telling, asking, commanding, or shouting?", apostrophe: "Letters left out, or who owns it? Or is it just more than one?",
     capitals: "Is it the name of one special person, place, or day?", abbrev: "Capital and a period? State codes are two capitals.",
     letters: "Which comma belongs here: greeting, closing, or city and state?"
@@ -246,29 +242,27 @@
         if (!e.at) { e.at = Date.now(); }
         save(function (x) {
           x.progress = eng("recordAnswer", [x.progress, e], x.progress);
-          if (typeof e.qid === "string" && e.qid && e.mode !== "scout") {
-            if (e.firstCorrect === false) { x.missed = uniq(x.missed.concat([e.qid])).slice(-40); }
-            else if (e.firstCorrect && !e.hintUsed && e.mode !== "test") { x.missed = x.missed.filter(function (q) { return q !== e.qid; }); }
-          }
+          x.missed = D.shell.missedAfter(x.missed, e, D.byId);
         });
       },
       award: function (points, label) { state.earned += Math.max(0, Math.round(+points || 0)); return award(points, label); },
       saveRun: function (obj) {
         save(function (x) {
-          if (obj == null) { if (x.run && x.run.key === key) { x.run = null; } return; }
-          var base = x.run && x.run.key === key ? x.run : { key: key, ids: [], mode: "", form: null };
+          if (obj == null) { delete x.runs[key]; return; }
+          var base = x.runs[key] || { key: key, ids: [], mode: "", form: null };
           base.obj = typeof obj === "object" ? obj : { _v: obj };
-          x.run = base;
+          x.runs[key] = base;
         });
       },
-      loadRun: function () { var r = get().run; if (!r || r.key !== key) { return null; } return r.obj && r.obj._v !== undefined && Object.keys(r.obj).length === 1 ? r.obj._v : r.obj; },
+      loadRun: function () { var r = get().runs[key]; if (!r) { return null; } return r.obj && r.obj._v !== undefined && Object.keys(r.obj).length === 1 ? r.obj._v : r.obj; },
       rung: function (skill) { return eng("startRung", [get().progress, skill], "help"); },
       done: function (summary) { if (state.onGameDone) { state.onGameDone(summary); } },
       exit: function () { location.hash = bk.href.slice(1); },
       rule: ruleFor
     };
   }
-  function clearRun(key) { save(function (x) { if (x.run && x.run.key === key) { x.run = null; } }); }
+  function morningIds() { return D.shell.morningMissed(get().missed, D.byId, D.items()); }
+  function clearRun(key) { save(function (x) { delete x.runs[key]; }); }
 
   /* ---------- finish card ---------- */
   function departArt(stateName) {
@@ -276,7 +270,7 @@
   }
   function suggestNext() {
     var r = ranked(), weak = null, i;
-    for (i = 0; i < r.length; i++) { if (skillInfo(r[i]).state !== "in" && skillInfo(r[i]).state !== "tonight") { weak = r[i]; break; } }
+    for (i = 0; i < r.length; i++) { if (skillInfo(r[i]).state !== "in" && skillInfo(r[i]).state !== "tonight" && ("#car/" + r[i]) !== location.hash.split("?")[0]) { weak = r[i]; break; } }
     return weak ? { href: "#car/" + weak, label: "Practice the " + D.skill(weak).car + " car" } : { href: "#bigrun", label: "Try the Big Run" };
   }
   function finishNode(sum, r, comp, o) {
@@ -336,7 +330,7 @@
   function startRunner(mount, cfg, ctx, ids, resume, onDone) {
     var RUN = window.SX_RUN;
     if (!RUN || typeof RUN.start !== "function") { setKids(mount, panelFallback()); return null; }
-    function go(res) { return RUN.start(mount, { ids: ids, mode: cfg.mode, ctx: ctx, title: cfg.title, resume: res || undefined, onDone: onDone }); }
+    function go(res) { return RUN.start(mount, { ids: ids, mode: cfg.mode, ctx: ctx, title: cfg.title, save: true, resume: res || undefined, onDone: onDone }); }
     try { return go(resume); }
     catch (e) {
       warn(e, "runner");
@@ -358,7 +352,7 @@
     function finished(summary) {
       if (state.finished || state.dead) { return; }
       state.finished = true;
-      var s = normSummary(summary), run = get().run, form = run && run.key === key ? run.form : null;
+      var s = normSummary(summary), run = get().runs[key], form = run ? run.form : null;
       clearRun(key);
       var nodes;
       try { nodes = cfg.after(s, { r: r, ctx: ctx, state: state, form: form }); }
@@ -367,14 +361,14 @@
       focusId("sx-fin-h"); focusId("sx-res-h"); refreshChips();
     }
     function begin(fresh) {
-      var run = get().run, ids, resume = null;
-      if (!fresh && run && run.key === key && run.ids.length) { ids = run.ids; resume = run.obj; }
+      var run = get().runs[key], ids, resume = null;
+      if (!fresh && run && run.ids.length) { ids = run.ids; resume = run.obj; }
       else {
         var made = cfg.build();
         ids = made.ids;
         if (!ids.length) { setKids(mount, h("section", { class: "sx-card sx-fallback", role: "status" }, h("h2", null, cfg.emptyTitle || "Nothing to practice here yet"), h("p", { class: "sx-muted" }, cfg.emptyText || "Try another part of the train. Your progress is safe."),
           h("div", { class: "qk-row" }, h("a", { class: "qk-btn qk-btn-primary", href: cfg.emptyHref || "#home" }, cfg.emptyLabel || "Train map")))); return; }
-        save(function (x) { x.run = { key: key, ids: ids, mode: cfg.mode, form: made.form || null, obj: null }; });
+        save(function (x) { x.runs[key] = { key: key, ids: ids, mode: cfg.mode, form: made.form || null, obj: null }; });
       }
       if (resume) {
         setKids(banner, [h("p", null, "Welcome back. Picking up right where you left off."), h("button", { type: "button", class: "qk-btn qk-btn-ghost", onclick: function () { clearRun(key); route(); } }, "Start over")]);
@@ -383,8 +377,8 @@
       setKids(mount, []);
       runner = startRunner(mount, cfg, ctx, ids, resume, finished);
     }
-    var existing = get().run;
-    if (cfg.intro && !(existing && existing.key === key && existing.ids.length)) {
+    var existing = get().runs[key];
+    if (cfg.intro && !(existing && existing.ids.length)) {
       setKids(mount, cfg.intro(function () { begin(true); }));
     } else { begin(false); }
   }
@@ -466,7 +460,8 @@
       var fam = D.families()[it.family] || {}, why = it.why || fam.why || "";
       return h("li", { class: "sx-miss" },
         h("div", { class: "sx-miss-head" }, h("span", { class: "sx-tag" }, "Section " + (it.sec === "8.8" ? "8.6" : it.sec)), h("span", { class: "sx-miss-skill" }, (D.skill(it.skill) || {}).label || "")),
-        h("p", { class: "sx-miss-q" }, it.prompt || ""), fixView(it), why ? h("p", { class: "sx-why" }, h("b", null, "Why: "), why) : null);
+        h("p", { class: "sx-miss-q" }, it.prompt || ""), fixView(it),
+        it.ask && it.ask.choices && it.ask.choices[it.ask.answer] != null ? h("p", { class: "sx-clean sx-ask-ans" }, h("span", { class: "sx-clean-lab" }, (it.ask.label || "Answer") + ": "), h("b", null, String(it.ask.choices[it.ask.answer]))) : null, why ? h("p", { class: "sx-why" }, h("b", null, "Why: "), why) : null);
     });
     return [h("section", { class: "sx-card sx-results", "aria-labelledby": "sx-res-h" },
       h("h2", { id: "sx-res-h", tabindex: "-1" }, o.title || "Big Run results"),
@@ -482,7 +477,7 @@
   function recordRun(entry) {
     save(function (x) {
       x.tests = x.tests.concat([entry]).slice(-12);
-      x.missed = uniq(x.missed.concat(entry.missed)).slice(-40);
+      x.missed = D.shell.missedAfterRun(x.missed, entry.missed);
       x.formNext = entry.form === "A" ? "B" : "A";
     });
   }
@@ -510,7 +505,7 @@
       var last = d.tests[d.tests.length - 1];
       if (last) {
         var bk = { href: "#bigrun", label: "← Big Run" };
-        show([h("div", { class: "sx-frame" }, bar(bk, "Big Run results")), resultsNode(last, { title: "Last Big Run (Form " + last.form + ")", actions: h("div", { class: "qk-row sx-actions" }, h("a", { class: "qk-btn qk-btn-primary", href: last.missed.length ? "#fix" : "#bigrun" }, last.missed.length ? "Fix My Misses →" : "Back to the Big Run")) })], "Big Run results", { screen: "bigrun" });
+        show([h("div", { class: "sx-frame" }, bar(bk, "Big Run results"), resultsNode(last, { title: "Last Big Run (Form " + last.form + ")", actions: h("div", { class: "qk-row sx-actions" }, h("a", { class: "qk-btn qk-btn-primary", href: last.missed.length ? "#fix" : "#bigrun" }, last.missed.length ? "Fix My Misses →" : "Back to the Big Run")) }))], "Big Run results", { screen: "bigrun" });
         return;
       }
     }
@@ -579,7 +574,7 @@
         show([h("div", { class: "sx-frame" }, bar(bk0, "Fix My Misses"), finishNode({ title: "Nothing to fix", noScore: true, note: "No misses are waiting. The yard is clear." }, r, comp0))], "Fix My Misses", { screen: "fix" });
         return null;
       }
-      return runScreen(r, { title: "Fix My Misses", mode: "fix", build: function () { return { ids: build("fix", { missed: get().missed.slice(0, 12) }) }; },
+      return runScreen(r, { title: "Fix My Misses", mode: "fix", build: function () { return { ids: build("fix", { missed: get().missed.slice(-12).reverse() }) }; },
         after: function (s, c) { return [simpleSummary(s, c.state, "Misses fixed", "Fixing is how it sticks. This never changes your Big Run score.", { r: c.r, comp: completeRoute(c.r), noScore: true })]; } });
     }
     if (name === "top") {
@@ -593,7 +588,7 @@
     if (name === "sunrise" || name === "doorway") {
       var isDoor = name === "doorway";
       return runScreen(r, { title: isDoor ? "The Doorway" : "Sunrise Run", mode: name, theme: "sunrise",
-        build: function () { return { ids: build(name, { missed: get().missed }) }; },
+        build: function () { return { ids: build(name, { missed: morningIds() }) }; },
         after: function (s, c) {
           var comp = completeRoute(c.r);
           return [simpleSummary(s, c.state, isDoor ? "Ready for the door" : "Sunrise! You are ready", isDoor ? "Take a breath. You know this yard." : "You made it to morning. One last look at your pocket card.", { r: c.r, comp: comp, noScore: false, extra: pocketCard(), carState: "in" })];
@@ -602,7 +597,7 @@
     return null;
   }
   function nightScreen(r) {
-    runScreen(r, { title: "Night Check", mode: "night", theme: "night", build: function () { var ids = build("night", { missed: get().missed }); return { ids: ids.slice(0, 6) }; },
+    runScreen(r, { title: "Night Check", mode: "night", theme: "night", build: function () { var ids = build("night", { missed: morningIds() }); return { ids: ids.slice(0, 6) }; },
       emptyTitle: "The yard is quiet", emptyText: "Nothing left to check tonight. Sleep helps your memory. Lights out.",
       after: function (s, c) {
         completeRoute(c.r);
@@ -675,11 +670,11 @@
     return out;
   }
   function pencilScreen(r) {
-    var key = "pencil", bk = backFor(r), state = { earned: 0 }, run = get().run, ids, prog;
-    if (run && run.key === key && run.ids.length) { ids = run.ids; prog = run.obj || {}; } else { ids = pencilPick(); prog = { step: 1, got: {} }; save(function (x) { x.run = { key: key, ids: ids, mode: "pencil", form: null, obj: prog }; }); }
+    var key = "pencil", bk = backFor(r), state = { earned: 0 }, run = get().runs[key], ids, prog;
+    if (run && run.ids.length) { ids = run.ids; prog = run.obj || {}; } else { ids = pencilPick(); prog = { step: 1, got: {} }; save(function (x) { x.runs[key] = { key: key, ids: ids, mode: "pencil", form: null, obj: prog }; }); }
     var items = ids.map(function (id) { return D.byId(id); }).filter(Boolean);
     var step = prog.step === 2 ? 2 : 1, got = isObj(prog.got) ? prog.got : {};
-    function persist() { save(function (x) { if (x.run && x.run.key === key) { x.run.obj = { step: step, got: got }; } }); }
+    function persist() { save(function (x) { if (x.runs[key]) { x.runs[key].obj = { step: step, got: got }; } }); }
     var frame = h("div", { class: "sx-frame" }, bar(bk, "Pencil Round")), body = h("div", null);
     frame.appendChild(body);
     function paint() {
@@ -741,7 +736,7 @@
     show([h("div", { class: "sx-frame" }, bar({ href: "#home", label: "← Train map" }, kind === "short" ? "The 25-minute route" : "Tonight's plan"),
       card("sx-plan-h", [h("h2", { id: "sx-plan-h" }, done + " of " + steps.length + " steps done · about " + left + " min left"),
         h("div", { class: "sx-meter sx-meter-lg", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(steps.length), "aria-valuenow": String(done), "aria-label": "Plan progress" }, h("span", { style: "width:" + Math.round(done / steps.length * 100) + "%" })),
-        h("p", { class: "sx-muted" }, nx ? "Next: " + nx.title + ". You can stop and come back. Your place is saved." : "All done. Sleep helps your memory. Open the Sunrise Run in the morning."),
+        h("p", { class: "sx-muted" }, nx ? "Next: " + nx.title + ". You can stop and come back. Finished steps stay saved, and a round picks up where you left off." : "All done. Sleep helps your memory. Open the Sunrise Run in the morning."),
         h("p", { class: "sx-hint" }, "Start early tonight. Sleep helps your memory."),
         h("div", { class: "qk-row" }, h("a", { class: "qk-btn qk-btn-ghost", href: other.href }, other.label), nx ? null : h("a", { class: "qk-btn qk-btn-primary", href: "#sunrise" }, "Sunrise Run (morning)"))]),
       list)], kind === "short" ? "25-minute route" : "Tonight's plan", { screen: "plan" });
@@ -801,7 +796,7 @@
         h("a", { class: "sx-link", href: kind === "short" ? "#plan/short" : "#plan" }, "See all the steps"))], "sx-lead");
   }
   function bigRunCard() {
-    var t = get().tests, last = t[t.length - 1], best = t.reduce(function (a, x) { return Math.max(a, x.pct); }, 0), next = get().formNext, running = get().run && get().run.key === "bigrun";
+    var t = get().tests, last = t[t.length - 1], best = t.reduce(function (a, x) { return Math.max(a, x.pct); }, 0), next = get().formNext, running = !!get().runs.bigrun;
     return card("sx-big-h", [h("div", { class: "sx-card-head" }, icon("bigrun", "sx-ico-lg"), h("h2", { id: "sx-big-h" }, "The Big Run")),
       h("p", { class: "sx-muted" }, D.EXAM.total + " questions like a chapter review. Practice, not your teacher's test."),
       t.length ? h("p", { class: "sx-stats" }, h("span", null, "Best ", h("b", null, best + "%")), h("span", null, "Last ", h("b", null, last.pct + "%")), h("span", null, "Next form ", h("b", null, next))) : h("p", { class: "sx-muted" }, "Form " + next + " is up next. You will see your misses with the fix circled."),

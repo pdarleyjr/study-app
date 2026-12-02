@@ -247,27 +247,27 @@
     }
 
     function toggleMark(wi, m) {
-      var w = words[wi], at = indexOfMark(w.post, m, true);
+      var w = words[wi], list = w.post, at = indexOfMark(w.post, m, true);
       if (at >= 0) { w.post.splice(at, 1); return changed(markName(m) + " removed after " + wordPlain(wi) + "."); }
       if (indexOfMark(w.post, m, false) >= 0) { return notNow("That " + markName(m) + " is already inked in."); }
       if (END[m]) {
         // one end mark per spot: a new end mark replaces a placed one
         var other = -1;
         w.post.forEach(function (x, k) { if (END[x.m] && !x.lock) { other = k; } });
-        if (other >= 0) { w.post.splice(other, 1); }
+        if (other >= 0) { list = w.post.filter(function (x, k) { return k !== other; }); }
         else if (w.post.some(function (x) { return END[x.m] && x.lock; })) { return notNow("An end mark is already inked in here."); }
       }
-      if (indexOfMark(w.post, '"', false) >= 0) { return openChooser(wi, { m: m, lock: false }, false); }
-      w.post.push({ m: m, lock: false });
+      if (indexOfMark(list, '"', false) >= 0) { return openChooser(wi, { m: m, lock: false }, false, list); }
+      w.post = list.concat([{ m: m, lock: false }]);
       changed(markName(m)[0].toUpperCase() + markName(m).slice(1) + " placed after " + wordPlain(wi) + ".");
     }
 
     /* the closing quote and a comma or end mark share a spot: which order? */
-    function openChooser(wi, extra, addingQuote) {
-      var w = words[wi];
-      var marks = nonQuote(w.post).map(function (x) { return { m: x.m, lock: x.lock }; });
+    function openChooser(wi, extra, addingQuote, list) {
+      var w = words[wi], from = list || w.post;
+      var marks = nonQuote(from).map(function (x) { return { m: x.m, lock: x.lock }; });
       if (extra) { marks.push(extra); }
-      var quote = addingQuote ? { m: '"', lock: false } : w.post.filter(function (x) { return x.m === '"'; })[0];
+      var quote = addingQuote ? { m: '"', lock: false } : from.filter(function (x) { return x.m === '"'; })[0];
       quote = { m: '"', lock: !!quote.lock };
       var mtxt = marks.map(function (x) { return x.m; }).join("");
       var mname = marks.map(function (x) { return markName(x.m); }).join(" and ");
@@ -462,7 +462,12 @@
     }
 
     /* ---------- the fixed sentence with changes circled ---------- */
-    function nameMarks(list) { return list.map(function (x) { return x.m; }).join(""); }
+    // name the end mark instead of printing it, so the note never reads like a double mark ("..")
+    function endName(t) {
+      var found = t.post.filter(function (x) { return END[x.m]; })[0];
+      if (!found) { return "an end mark"; }
+      return (found.m === "!" ? "an " : "a ") + MARK_NAME[found.m];
+    }
 
     function fixPhrases(target) {
       var errs = M.diff(words, target, table), out = [], skipUnder = {};
@@ -471,9 +476,9 @@
         switch (e.type) {
           case "comma-missing": txt = "Add a comma after " + W + "."; break;
           case "comma-extra": txt = "Take out the comma after " + W + "."; break;
-          case "end-missing": txt = "Add an end mark after " + W + ": " + t.post.filter(function (x) { return END[x.m]; }).map(function (x) { return x.m; }).join("") + "."; break;
+          case "end-missing": txt = "Add " + endName(t) + " after " + W + "."; break;
           case "end-extra": txt = "Take out the extra end mark after " + W + "."; break;
-          case "end-wrong": txt = "The end mark after " + W + " should be " + t.post.filter(function (x) { return END[x.m]; }).map(function (x) { return x.m; }).join("") + "."; break;
+          case "end-wrong": txt = "The end mark after " + W + " should be " + endName(t) + "."; break;
           case "quote-missing": txt = "Add a quotation mark at " + W + "."; break;
           case "quote-extra": txt = "Take out the extra quotation mark at " + W + "."; break;
           case "order":
@@ -566,6 +571,11 @@
       dirty = !sameWords(M, words, baseline);
       paintAll();
     }
+    function setWord(i, text) {
+      if (!start[i]) { return; }
+      start[i].t = text; baseline[i].t = text; words[i].t = text;
+      closePanel(); paintAll();
+    }
     function reset(keepFix) {
       words = M.copy(start);
       baseline = M.copy(start);
@@ -591,7 +601,7 @@
     }
 
     var api = {
-      getState: getState, setState: setState, reset: reset,
+      getState: getState, setState: setState, setWord: setWord, reset: reset,
       touched: function () { return dirty; }, stamped: function () { return stamped; },
       isReady: function () { return dirty || stamped; },
       showFix: showFix, hideFix: hideFix, lock: lockIt, destroy: destroy,

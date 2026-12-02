@@ -400,22 +400,17 @@
         isReady: function () { return filled.every(function (x) { return x !== null; }); },
         check: function () { var g = grade(); return { right: g.right, parts: g.parts }; },
         showFix: function () {
-          var g = grade();
+          var g = grade(), left = bank.map(function (b, i) { return i; });
           fixed = true; wrongSlot = {};
-          var left = bank.map(function (b, i) { return i; });
-          var next = slots.map(function () { return null; });
-          // keep the right ones, fill the rest from unused tiles with the right text
-          g.ok.forEach(function (r, k) { if (r) { next[k] = filled[k]; left.splice(left.indexOf(filled[k]), 1); } });
-          slots.forEach(function (s, k) {
-            if (next[k] !== null) { return; }
-            wrongSlot[k] = true;
-            var pick = null, q;
-            for (q = 0; q < left.length; q++) { if (bank[left[q]].t === s.answer) { pick = left[q]; break; } }
-            if (pick !== null) { next[k] = pick; left.splice(left.indexOf(pick), 1); }
+          // lay out every spot's listed answer, so same-letter swaps never leave a blank
+          filled = slots.map(function (s, k) {
+            if (!g.ok[k]) { wrongSlot[k] = true; }
+            for (var q = 0; q < left.length; q++) { if (bank[left[q]].t === s.answer) { return left.splice(q, 1)[0]; } }
+            return null;
           });
-          filled = next; active = null; paint();
+          active = null; paint();
         },
-        reset: function () { filled = filled.map(function () { return null; }); active = null; fixed = false; wrongSlot = {}; paint(); changed(); },
+        reset: function () { filled = filled.map(function () { return null; }); active = null; fixed = false; wrongSlot = {}; paint(); msg.textContent = "Tap a tile to put it in the next empty spot. Tap a filled spot to take it back."; changed(); },
         lock: function () { paint(); [].slice.call(row.querySelectorAll("button")).forEach(function (b) { b.disabled = locked; }); },
         getState: function () { return { filled: filled.slice() }; },
         setState: function (s) { if (s && s.filled && s.filled.length === filled.length) { filled = s.filled.slice(); paint(); } }

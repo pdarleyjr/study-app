@@ -51,7 +51,7 @@
   var MISSIONS = [
     { id: "m1", title: "Clause Yard", skills: ["sc-terms", "sc-find", "sc-clauses", "sc-build"], games: ["hitches", "coupler"], blurb: "Engines, trailers, and hitches: independent and dependent clauses." },
     { id: "m2", title: "Comma Junction", skills: ["series", "series-job", "compound", "address-yesno"], games: ["casefiles", "splice"], blurb: "Series, joined sentences, names, and yes or no." },
-    { id: "m3", title: "Voices and Titles", skills: ["quotes", "titles", "end-types"], games: ["conductor", "shelf", "signal"], blurb: "Speech marks, titles and end marks." },
+    { id: "m3", title: "Voices and Titles", skills: ["quotes", "titles", "end-types"], games: ["conductor", "shelf", "signal"], blurb: "Speech marks, titles, and end marks." },
     { id: "m4", title: "Mail Car", skills: ["apostrophe", "capitals", "abbrev", "letters"], games: ["patch", "headlights", "typecase"], blurb: "Apostrophes, capitals, abbreviations, and letters." }
   ];
 
@@ -299,11 +299,67 @@
     return out;
   }
 
+  /* ---------- shell storage helpers (pure; used by app.js and tested in Node) ---------- */
+  function normRun(r) {
+    if (!r || typeof r !== "object" || Array.isArray(r) || typeof r.key !== "string" || !Array.isArray(r.ids)) { return null; }
+    return { key: r.key, ids: r.ids.filter(function (x) { return typeof x === "string"; }).slice(0, 60), mode: typeof r.mode === "string" ? r.mode : "",
+      form: r.form === "B" ? "B" : (r.form === "A" ? "A" : null), obj: r.obj && typeof r.obj === "object" ? r.obj : null };
+  }
+  /* d.runs is a map keyed by route key; an old single d.run is migrated into it. */
+  function normRuns(d) {
+    var out = {};
+    if (d && d.runs && typeof d.runs === "object" && !Array.isArray(d.runs)) {
+      Object.keys(d.runs).forEach(function (k) { var n = normRun(d.runs[k]); if (n && n.key === k && /^[A-Za-z0-9\/-]{1,40}$/.test(k)) { out[k] = n; } });
+    }
+    var old = normRun(d && d.run);
+    if (old && !out[old.key] && /^[A-Za-z0-9\/-]{1,40}$/.test(old.key)) { out[old.key] = old; }
+    return out;
+  }
+  /* Newest misses are at the END. A re-miss moves to the end; a clean answer clears that id; in Fix mode a clean
+     answer also clears one Big Run (pool t) or paragraph miss of the same family, which can never be replayed. */
+  function missedAfter(missed, e, lookup) {
+    var list = (missed || []).slice();
+    if (!e || typeof e.qid !== "string" || !e.qid || e.mode === "scout") { return list; }
+    if (e.firstCorrect === false) {
+      return list.filter(function (q) { return q !== e.qid; }).concat([e.qid]).slice(-40);
+    }
+    if (e.firstCorrect && !e.hintUsed && e.mode !== "test") {
+      list = list.filter(function (q) { return q !== e.qid; });
+      if (e.mode === "fix") {
+        var cov = list.filter(function (q) { var it = lookup(q); return it && (it.pool === "t" || it.type === "paragraph") && it.family === e.family; })[0];
+        if (cov) { list = list.filter(function (q) { return q !== cov; }); }
+      }
+    }
+    return list;
+  }
+  /* A finished Big Run's misses become the newest ones (kept in the run's own order). */
+  function missedAfterRun(missed, runMissed) {
+    var rm = (runMissed || []).filter(function (x) { return typeof x === "string"; });
+    return (missed || []).filter(function (id) { return rm.indexOf(id) < 0; }).concat(rm).slice(-40);
+  }
+  /* Ids to hand the morning runs: newest first, Big Run / paragraph misses swapped for a practice sibling of the
+     same family (the engine skips pool t and paragraphs). */
+  function morningMissed(missed, lookup, all) {
+    var out = [];
+    (missed || []).slice().reverse().forEach(function (id) {
+      var it = lookup(id);
+      if (!it) { return; }
+      if (it.pool === "t" || it.type === "paragraph") {
+        var sib = (all || []).filter(function (x) { return x.pool === "p" && x.type !== "paragraph" && x.family === it.family; })[0];
+        if (!sib) { return; }
+        id = sib.id;
+      }
+      if (out.indexOf(id) < 0) { out.push(id); }
+    });
+    return out;
+  }
+
   var SX_DATA = {
     META: META, SECTIONS: SECTIONS, SKILLS: SKILLS, MISSIONS: MISSIONS, GAMES: GAMES, PLAN: PLAN, SHORT_PLAN: SHORT_PLAN,
     EXAM: EXAM, MIN_P: MIN_P, SCOUT_SKILLS: SCOUT_SKILLS, CONJ: CONJ, ABBR: ABBR, TYPES: TYPES,
     items: items, families: families, byId: byId, bySkill: bySkill, skill: skill, mission: mission, validate: validate,
-    wordCount: words, reset: reset
+    wordCount: words, reset: reset,
+    shell: { normRun: normRun, normRuns: normRuns, missedAfter: missedAfter, missedAfterRun: missedAfterRun, morningMissed: morningMissed }
   };
   if (isNode) { module.exports = SX_DATA; } else { root.SX_DATA = SX_DATA; }
 })(typeof window !== "undefined" ? window : this);

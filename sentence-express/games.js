@@ -25,7 +25,8 @@
   function seed() { return Math.floor(Math.random() * 1000000); }
   function joinList(list) {
     if (list.length < 2) { return list.join(""); }
-    return list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
+    if (list.length === 2) { return list.join(" and "); }
+    return list.slice(0, -1).join(", ") + ", and " + list[list.length - 1];
   }
 
   /* A sentence made of plain text and circled marks: ["“Stop", {m: ","}, "” said Jo."] */
@@ -407,7 +408,9 @@
 
   /* run one list through the runner (practice mode) and collect what it returns */
   function runIds(e, ids, label, cb) {
-    ids = ids.filter(function (id) { return validId(e, id); });
+    var done = {};
+    e.answers.forEach(function (a) { done[a.qid] = true; });
+    ids = ids.filter(function (id) { return validId(e, id) && !done[id]; });
     if (!ids.length) { cb(null); return; }
     ids.forEach(function (id) { e.used[id] = true; });
     var RUN = window.SX_RUN;
@@ -424,7 +427,7 @@
     }
     var handle = null, closed = false;
     try {
-      handle = RUN.start(box, { ids: ids, mode: "practice", ctx: e.c2, title: label || e.title, onDone: function (summary) {
+      handle = RUN.start(box, { ids: ids, avoid: Object.keys(done), mode: "practice", ctx: e.c2, title: label || e.title, onDone: function (summary) {
         if (closed) { return; }
         closed = true;
         if (summary) {
@@ -493,7 +496,8 @@
       var strong = [], again = [];
       Object.keys(by).forEach(function (s) {
         if (!e.D.skill || !e.D.skill(s)) { return; }
-        if (by[s].clean / by[s].total >= 0.5) { strong.push(e.skillLabel(s)); } else { again.push(e.skillLabel(s)); }
+        var nm = (e.D.skill(s) && e.D.skill(s).car) || e.skillLabel(s);
+        if (by[s].clean / by[s].total >= 0.5) { strong.push(nm); } else { again.push(nm); }
       });
       var note = "";
       if (strong.length) { note += "You got stronger at: " + joinList(strong) + ". "; }
@@ -548,7 +552,7 @@
           box.appendChild(chunks([["The ferry waited", "engine"], ["until", "hitch"], ["the fog lifted.", "trailer"]]));
           box.appendChild(h("p", { class: "sxg-cap" }, "“The ferry waited.” can stand alone. “until the fog lifted” cannot."));
         },
-        points: ["The nine hitches: when, whenever, while · before, after, until · as, once, since.", "And, but, or are couplers. They are not hitches."]
+        points: ["The nine hitches: when, whenever, while · before, after, until · as, once, since.", "And, but, and or are couplers. They are not hitches."]
       }),
       matchStep(e, {
         title: "Rebuild the nine hitches",
@@ -732,7 +736,7 @@
   /* =====================================================================
      CASEFILES — series, series-job, compound, address-yesno
      ===================================================================== */
-  var CASES = ["Series: 3 or more things", "Two engines joined by and, but or or", "Name spoken to, or yes/no", "No comma needed"];
+  var CASES = ["Series: 3 or more things", "Two engines joined by and, but, or or", "Name spoken to, or yes/no", "No comma needed"];
   var CASE_WHY = [
     "A series of three or more needs commas, including the one before and.",
     "Two engines joined by and, but, or or need a comma before the joiner.",
@@ -751,9 +755,12 @@
   function caseAsk(e, item, next) {
     var idx = caseOf(e, item);
     if (idx < 0) { next(); return; }
+    var fam = e.D.families()[item.family];
+    var why = idx === 3 ? (item.why || fam.why) : CASE_WHY[idx];
     var c = card("Which case is it?", "Name the case before you fix the commas.", "sxg-case");
     var sentence = "";
-    try { sentence = e.M.cleanText(e.M.puzzle(item).start); } catch (x) { sentence = ""; }
+    if (item.type === "combine") { sentence = [item.a, item.b].filter(Boolean).join(" "); }
+    else { try { sentence = e.M.cleanText(e.M.puzzle(item).start); } catch (x) { sentence = ""; } }
     if (sentence) { c.appendChild(h("div", { class: "sxg-sentence" }, h("p", { class: "sxg-line" }, sentence))); }
     var sel = h("select", { class: "sxg-select", "aria-label": "Which case is it?" });
     sel.appendChild(h("option", { value: "" }, "choose the case…"));
@@ -763,16 +770,16 @@
     var go = btn("Check the case", function () {
       var v = Number(sel.value);
       if (v === idx) {
-        fb.className = "sxg-fb is-right"; fb.textContent = "✓ " + CASE_WHY[idx];
+        fb.className = "sxg-fb is-right"; fb.textContent = "✓ " + why;
         sel.disabled = true; go.hidden = true; cont.hidden = false;
         try { cont.focus(); } catch (x) { /* ignore */ }
       } else {
         tries++;
         if (tries >= 2) {
           sel.value = String(idx); sel.disabled = true; go.hidden = true; cont.hidden = false;
-          fb.className = "sxg-fb is-try"; fb.textContent = "It is: " + CASES[idx] + ". " + CASE_WHY[idx];
+          fb.className = "sxg-fb is-try"; fb.textContent = "It is: " + CASES[idx] + ". " + why;
         } else {
-          fb.className = "sxg-fb is-try"; fb.textContent = "Not quite — look again. Count the things. Could each side stand alone?";
+          fb.className = "sxg-fb is-try"; fb.textContent = "Not quite — look again. " + (fam.hint || "Count the things. Could each side stand alone?");
         }
       }
     }, "qk-btn-primary");
@@ -792,6 +799,7 @@
       function go() {
         if (e.dead) { return; }
         if (pos >= ids.length) { next(); return; }
+        if (e.answers.some(function (a) { return a.qid === ids[pos]; })) { pos++; go(); return; }
         var third = (pos + 1) % 3 === 0;
         /* items 1 and 2 together; item 3 alone, after its case question */
         var part = third ? [ids[pos]] : ids.slice(pos, pos + 2 - (pos % 3));
@@ -983,7 +991,7 @@
      ===================================================================== */
   make("signal", function (e) {
     var E = ["Period ( . )", "Question mark ( ? )", "Exclamation mark ( ! )"];
-    function q(text, ans, tag, why, hint) { return { parts: [text + " ▢"], ask: "Which end mark?", choices: E, answer: ans, tag: tag, why: why, hint: hint || "Is it telling, asking or showing strong feeling?" }; }
+    function q(text, ans, tag, why, hint) { return { parts: [text + " ▢"], ask: "Which end mark?", choices: E, answer: ans, tag: tag, why: why, hint: hint || "Is it telling, asking, or showing strong feeling?" }; }
     var pairs = [
       [q("What time does the show start", 1, "Look-alike pair 1", "It asks, so it is a question (interrogative). The helper word “does” comes before the subject."), q("What a loud show it was", 2, "Look-alike pair 1", "It shows strong feeling (exclamatory). The words are in telling order.")],
       [q("How tall is the tree", 1, "Look-alike pair 2", "“is” comes before “the tree”: it asks. Question mark."), q("How tall the tree is", 2, "Look-alike pair 2", "“the tree is” is telling order, with strong feeling: exclamation mark.")],
@@ -994,7 +1002,7 @@
     return [
       introStep(e, {
         title: "Read the sentence, then pick the signal",
-        lead: "Telling = period. Asking = question mark. Strong feeling = exclamation mark. A command ends with a period (or ! for strong feeling).",
+        lead: "Telling (declarative) = period. Asking (interrogative) = question mark. Strong feeling (exclamatory) = exclamation mark. A command (imperative) ends with a period, or ! for strong feeling.",
         example: function (box) {
           box.appendChild(marked(["What time is the show", { m: "?" }]));
           box.appendChild(marked(["What a loud show", { m: "!" }]));
@@ -1067,7 +1075,7 @@
           var b = btns[i], on = !!lit[i];
           b.classList.toggle("is-lit", on);
           b.setAttribute("aria-pressed", on ? "true" : "false");
-          b.querySelector(".sxg-wt").textContent = on ? cap1(en.words[i].text) : en.words[i].text;
+          b.querySelector(".sxg-wt").textContent = on ? en.words[i].up : en.words[i].text;
         }
         var go = btn("Check", function () {
           checks++;
@@ -1112,17 +1120,18 @@
       if (!w.some(function (x) { return x.cap; })) { return; }
       entries.push({ id: id, why: it.why || (e.D.families()[it.family] || {}).why || "", words: w.map(function (x) {
         var c = M.copy([x])[0]; c.cap = false;
-        return { text: M.fullWord(c), need: !!x.cap };
+        var low = M.fullWord(c); c.cap = true;
+        return { text: low, up: M.fullWord(c), need: !!x.cap };
       }) });
       light[id] = true;
     });
     var steps = [
       introStep(e, {
         title: "Headlights on the capitals",
-        lead: "Capitals go on: the first word, the word I, names of particular people and places, days, months, and holidays.",
+        lead: "Capitals go on: the first word, the word I, names of particular people and places, days, months, holidays, and family words used as names (Ask Mom, but my mom).",
         example: function (box) {
-          box.appendChild(h("p", { class: "sxg-line" }, "On ", h("strong", { class: "sxg-lit" }, "Saturday"), ", ", h("strong", { class: "sxg-lit" }, "Dr. Park"), " and I rode the bus to the lake in ", h("strong", { class: "sxg-lit" }, "Ohio"), "."));
-          box.appendChild(h("p", { class: "sxg-cap" }, "Lit: a day, a person’s title and name, a particular place, and the first word. Dark: “bus” and “lake” are common nouns."));
+          box.appendChild(h("p", { class: "sxg-line" }, h("strong", { class: "sxg-lit" }, "On"), " ", h("strong", { class: "sxg-lit" }, "Saturday"), ", ", h("strong", { class: "sxg-lit" }, "Dr. Park"), " and ", h("strong", { class: "sxg-lit" }, "I"), " rode the bus to the lake in ", h("strong", { class: "sxg-lit" }, "Ohio"), "."));
+          box.appendChild(h("p", { class: "sxg-cap" }, "Lit: the first word, the word I, a day, a person’s title and name, and a particular place. Dark: “bus” and “lake” are common nouns."));
         }
       })
     ];
@@ -1144,7 +1153,7 @@
       return {
         parts: ["Which is the short form of “" + cap1(k) + "”?"], choices: choices, answer: choices.indexOf(row.short),
         why: STATES.indexOf(k) >= 0 ? "A state code is two capital letters with no period." : "A short form keeps its capital letter and ends with a period.",
-        hint: "Capital first. Does it end with a period?"
+        hint: STATES.indexOf(k) >= 0 ? "This is a state code. How many capital letters does it use, and does it take periods?" : "Capital first. Does it end with a period?"
       };
     });
     var partsTiles = ["heading", "greeting", "body", "closing", "signature"];
@@ -1162,6 +1171,7 @@
       { parts: ["Which closing is written right?"], choices: ["Your friend,", "your friend,", "Your Friend,", "Your friend"], answer: 0, why: "Closing: capital on the first word only, then a comma.", hint: "Only the first word is capitalized. What ends the line?" },
       { parts: ["Which address line is right?"], choices: ["Dayton, OH 45402", "Dayton OH, 45402", "Dayton, OH, 45402", "Dayton OH 45402"], answer: 0, why: "A comma goes between the city and the state. No comma before the ZIP code.", hint: "Where does the comma go: after the city or before the ZIP?" }
     ];
+    function shuffleChoices(it) { var right = it.choices[it.answer], c = shuffle(it.choices); return { parts: it.parts, choices: c, answer: c.indexOf(right), why: it.why, hint: it.hint }; }
     return [
       introStep(e, {
         title: "Short forms and letter parts",
@@ -1175,9 +1185,9 @@
       quickPickStep(e, { title: "Pick the short form", lead: "Capital first. Period last (not for state codes).", items: abbrItems }),
       blockStep(e, "abbrev", "Type Case: abbreviations"),
       matchStep(e, { title: "Letter Station", lead: "Name each part of this letter.", tiles: shuffle(partsTiles), slots: letterSlots, layout: "list", done: "Heading, greeting, body, closing, signature." }),
-      quickPickStep(e, { title: "Fix the letter", lead: "Greeting, closing, and address.", items: fixes }),
+      quickPickStep(e, { title: "Fix the letter", lead: "Greeting, closing, and address.", items: fixes.map(shuffleChoices) }),
       blockStep(e, "letters", "Letter Station"),
-      finishStep(e, "Short forms: capital first, period last. Letters: greeting and closing end with a comma; city, state ZIP.")
+      finishStep(e, "Short forms: capital first, period last. State codes: two capitals, no periods. Letters: greeting and closing end with a comma; city, state ZIP.")
     ];
   });
 })();

@@ -29,7 +29,7 @@
 
     // resume a saved run (test mode, or any mode with save:true)
     var rs = opts.resume === true && ctx.loadRun ? ctx.loadRun() : opts.resume;
-    if (rs && typeof rs === "object" && rs.kind === "sx-run" && rs.ids && rs.ids.length && rs.pos < rs.ids.length) {
+    if (rs && typeof rs === "object" && rs.kind === "sx-run" && rs.ids && rs.ids.length && rs.pos <= rs.ids.length) {
       queue = rs.ids.filter(function (id) { return !!D.byId(id); });
       pos = Math.min(rs.pos || 0, queue.length);
       answers = (rs.answers || []).slice();
@@ -137,7 +137,8 @@
         test: TEST, label: bonus[item.id] ? "Another one like it" : "",
         onResolved: function (r) { return resolved(item, r); },
         onNext: function () { pos += 1; show(); },
-        nextLabel: pos + 1 >= queue.length ? "Finish" : "Next"
+        nextLabel: pos + 1 >= queue.length ? "Finish" : "Next",
+        labelNow: function () { return pos + 1 >= queue.length ? "Finish" : "Next"; }
       };
       stage.textContent = "";
       var host = h("div", { class: "sx-q-host" });
@@ -154,6 +155,8 @@
       if (edit && !o.silent && LADDER_MODES[mode] && ctx.rung) {
         try { rung = ctx.rung(item.skill) || "solo"; } catch (e) { rung = "solo"; }
         if (rung !== "watch" && rung !== "help") { rung = "solo"; }
+        // Help with nothing to pre-place is just an honest Solo question (no chip, full credit)
+        if (rung === "help" && M.decisions(item).length < 2) { rung = "solo"; }
       }
       var attempt = 1, phase = "answer", peeked = false, done = false, lastRes = null, placeBtn = null, task = null, qTimers = [], died = false;
       var hintUsed = function () { return peeked || rung === "watch" || rung === "help"; };
@@ -278,15 +281,8 @@
           if (done && phase !== "rebuild") { return; }
           chosen = sel.value || null;
           if (!chosen) { return; }
-          if (!ed) {
-            var st = M.copy(p.start);
-            if (idx >= 0) { st[idx].t = chosen; }
-            ed = root.SX_EDITOR.create(edHost, { item: item, tools: toolMode, state: st, onChange: onChange });
-          } else {
-            var cur = ed.getState();
-            if (idx >= 0) { cur[idx].t = chosen; }
-            ed.setState(cur);
-          }
+          if (!ed) { ed = root.SX_EDITOR.create(edHost, { item: item, tools: toolMode, onChange: onChange }); }
+          if (idx >= 0) { ed.setWord(idx, chosen); }
           onChange();
         });
         return {
@@ -301,8 +297,7 @@
           },
           rebuild: function () {
             chosen = item.conj; sel.value = item.conj; sel.disabled = true;
-            var st = M.copy(p.start);
-            ed.setState(st);
+            if (idx >= 0) { ed.setWord(idx, item.conj); }
             ed.reset(true);
           },
           place: function (res) { ed.setState(res.g ? res.g.target : p.target); },
@@ -315,20 +310,30 @@
       }
 
       function widgetTask() {
-        var wHost = h("div");
+        var wHost = h("div"), fixW = null, fixBox = null;
         body.appendChild(wHost);
         var w = root.SX_WIDGETS.create(wHost, item, { onChange: onChange });
         return {
           isReady: function () { return w.isReady(); },
           check: function () { return w.check(); },
           showFix: function () { w.showFix(); },
-          rebuild: function () { w.reset(); },
+          rebuild: function () {
+            // w already shows the corrected board: keep a locked copy above, then empty the live board
+            if (fixBox && fixBox.parentNode) { fixBox.parentNode.removeChild(fixBox); }
+            if (fixW) { fixW.destroy(); fixW = null; }
+            var fx = h("div");
+            fixBox = h("div", { class: "sx-wg-fix" }, h("p", { class: "sx-fix-k" }, "The right answer"), fx);
+            body.insertBefore(fixBox, wHost);
+            fixW = root.SX_WIDGETS.create(fx, item, { onChange: function () {} });
+            fixW.setState(w.getState()); fixW.showFix(); fixW.lock(true);
+            w.reset();
+          },
           place: function () { w.showFix(); },
           lock: function (on) { w.lock(on); },
           getState: function () { return w.getState(); },
           liveHtml: null,
           noRebuild: item.type === "pick" || item.type === "tap",
-          destroy: function () { w.destroy(); },
+          destroy: function () { if (fixW) { fixW.destroy(); } w.destroy(); },
           focus: function () { var b = wHost.querySelector("button,select"); if (b) { b.focus(); } }
         };
       }
@@ -355,7 +360,7 @@
           stepTxt.textContent = "";
           stepTxt.appendChild(h("b", null, "Mark " + step + " of " + decs.length + ": "));
           stepTxt.appendChild(document.createTextNode(describe(decs[step - 1], target)));
-          if (step >= decs.length) { stepBtn.textContent = "Now you try it"; }
+          stepBtn.textContent = step >= decs.length ? "Now you try it" : "Show the next mark";
         } }, decs.length ? "Show the first mark" : "Show me");
         function tryIt() {
           phase = "answer";
@@ -471,6 +476,7 @@
       function showNext() {
         checkBtn.hidden = true;
         nextBtn.hidden = false;
+        if (o.labelNow) { nextBtn.textContent = o.labelNow(); }
         if (placeBtn) { placeBtn.hidden = true; }
         nextBtn.focus();
         if (o.live && task.liveHtml) { o.live(task.liveHtml()); }
@@ -494,7 +500,7 @@
         if (item.ask && res.parts.some(function (x) { return x.name === "question" && !x.right; })) { nodes.push(h("p", null, "The answer to the question was “" + item.ask.choices[item.ask.answer] + "”.")); }
         if (combine && res.parts.some(function (x) { return x.name === "joining word" && !x.right; })) { nodes.push(h("p", null, "The joining word that fits is “" + item.conj + "”.")); }
         nodes.push(twinNode());
-        if (rebuild) { nodes.push(h("p", { class: "sx-fb-do" }, "Now place the marks yourself, then press Next.")); }
+        if (rebuild) { nodes.push(h("p", { class: "sx-fb-do" }, edit || combine ? "Now place the marks yourself, then press Next." : "The right answer is shown above. Now do it on the empty board, then press Next.")); }
         nodes.push(showPoints(extra));
         setFb("wrong", nodes);
         try { fb.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" }); } catch (e) { /* ok */ }
@@ -502,7 +508,7 @@
           phase = "rebuild";
           lastRes = res;
           task.rebuild();
-          checkBtn.textContent = "Check my marks";
+          checkBtn.textContent = edit || combine ? "Check my marks" : "Check mine";
           setCheckState();
           done = false;
         } else { done = true; task.lock(true); showNext(); }
@@ -517,7 +523,7 @@
             setFb("right", [h("p", { class: "sx-fb-t" }, "Yes! That's the one."), why ? h("p", { class: "sx-fb-why" }, why) : null]);
             showNext();
           } else {
-            setFb("wrong", [h("p", { class: "sx-fb-t" }, "Not quite — compare with the circled marks above."), h("p", null, "Try again, or let me place them for you.")]);
+            setFb("wrong", [h("p", { class: "sx-fb-t" }, edit || combine ? "Not quite — compare with the circled marks above." : "Not quite — compare with the right answer above."), h("p", null, "Try again, or let me place them for you.")]);
             if (!placeBtn) {
               placeBtn = h("button", { type: "button", class: "qk-btn qk-btn-ghost", onclick: function () {
                 task.place(lastRes || res);
@@ -613,7 +619,8 @@
             return o.onResolved(agg);
           },
           onNext: function () { if (last) { return o.onNext(); } ci += 1; runPart(); },
-          nextLabel: last ? o.nextLabel : "Next part"
+          nextLabel: last ? o.nextLabel : "Next part",
+          labelNow: last ? o.labelNow : null
         });
       }
       if (!combos.length) { later(function () { o.onResolved({ firstCorrect: true, hintUsed: false, rung: "solo" }); o.onNext(); }, 0); return { destroy: function () { host.textContent = ""; } }; }
