@@ -130,12 +130,13 @@ The state outlines in `northeast-states/` come from US Census Bureau boundary da
 
 ## Newer 5th-grade guides (November 2026)
 
-Four guides share a small toolkit, `assets/quest-kit.js` + `assets/quest-kit.css` (quiz runner with first-try scoring and one fix-it round, full-screen zoom/pan image viewer, step bar, safe storage, confetti). The build contract is `docs/new-guides-contract.md`; source notes are in `docs/sources/`.
+These guides share a small toolkit, `assets/quest-kit.js` + `assets/quest-kit.css` (quiz runner with first-try scoring and one fix-it round, full-screen zoom/pan image viewer, step bar, safe storage, confetti). The build contract is `docs/new-guides-contract.md`; source notes are in `docs/sources/`.
 
 | Guide | Folder | What it covers |
 | --- | --- | --- |
 | Fractions: Quick Review | `fractions-review/` | Mixed numbers and fractions ≥ 1 (workbook p.47). 25 min: check homework against the original answer photo (odd problems only), visual review cards, 8-question quiz, fix your misses. |
 | Religion Quest: Sacraments | `sacraments-quest/` | Unit 1 Review pp. 45–47. 25 min: check pages 46–47 against the original answer photos, Sacraments of Initiation + vocabulary review and sorting game, 10-question quiz. |
+| Vessels and Vestments | `vessels-and-vestments/` | Religion, Chapter 5, p. 39. Illustrated altar and vestments, the numbered worksheet, flashcards, vocabulary games, and graded 10-, 20-, or 30-question practice tests. |
 | Matter Lab: Solids, Liquids & Gases | `matter-lab/` | HMH Florida Science pp. 231–241 (SC.5.P.8.1). `#lesson`: 10-minute lab (Particle Explorer, Heat & Cool Lab, Density Detective, Matter Detective). `#challenge`: 15-minute Science Challenge. |
 | Wild Robot Quest: The Truth & The Allies | `wild-robot-quest/` | *The Wild Robot Escapes* chapters 38–39 (family summary of pp. 103–107). 10 minutes: chapter cards, tap-through timeline, big ideas, 6-question quiz. |
 
