@@ -1,7 +1,7 @@
 /* Study Quest service worker: lets the games open with no Wi-Fi after the first visit.
    Pages: network first (so updates show up), falling back to the saved copy.
    Other files: saved copy first, refreshed in the background. */
-var CACHE = "studyquest-v13";
+var CACHE = "studyquest-v14";
 var SCOPE = self.registration.scope;
 var PRECACHE = [
   "", "index.html", "manifest.webmanifest",
@@ -13,6 +13,8 @@ var PRECACHE = [
   "sacraments-quest/", "sacraments-quest/styles.css", "sacraments-quest/data.js", "sacraments-quest/app.js",
   "sacraments-quest/homework/about-the-sacraments-p46.jpg", "sacraments-quest/homework/sacraments-in-review-p47.png",
   "sacraments-quest/homework/unit1-review-p45.jpg",
+  "vessels-and-vestments/", "vessels-and-vestments/styles.css", "vessels-and-vestments/data.js", "vessels-and-vestments/art.js",
+  "vessels-and-vestments/pictures.js", "vessels-and-vestments/app.js",
   "matter-lab/", "matter-lab/styles.css", "matter-lab/data.js", "matter-lab/app.js",
   "wild-robot-quest/", "wild-robot-quest/styles.css", "wild-robot-quest/data.js", "wild-robot-quest/app.js",
   "spanish-unit2/", "spanish-unit2/styles.css", "spanish-unit2/data.js", "spanish-unit2/art.js", "spanish-unit2/ui.js",

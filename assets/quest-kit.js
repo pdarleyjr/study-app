@@ -192,7 +192,7 @@
        { id, type:"mc", prompt|promptHtml, visualHtml?, choices:[text|{html}], answer:index, explain }
        { id, type:"tf", prompt|promptHtml, answer:true|false, explain }
        { id, type:"short", prompt|promptHtml, check:function(str)->bool, placeholder?, inputmode?, answerText, explain }
-       { id, type:"match", prompt, pairs:[[left,right],...], explain }
+       { id, type:"match", prompt, pairs:[[left,right],...], explain } // left may be {html,text}
      opts: { id (StudyQuest game id), storeKey, title, onFinish(result), introHtml? }
      Score = correct on FIRST attempt. After the run, missed questions get one "fix it" retry;
      fixes are saved as corrected but never raise the score. */
@@ -269,7 +269,7 @@
         area.appendChild(form);
         if (q.hint) area.appendChild(h("p", { class: "qk-hint", html: q.hint }));
       } else if (q.type === "match") {
-        area.appendChild(matcher(q, function (ok) { done(ok, ok ? null : q.pairs.map(function (p) { return escapeHtml(p[0]) + " → " + escapeHtml(p[1]); }).join("<br>")); }));
+        area.appendChild(matcher(q, function (ok) { done(ok, ok ? null : q.pairs.map(function (p) { return escapeHtml(matchLabel(p[0])) + " → " + escapeHtml(p[1]); }).join("<br>")); }));
       }
       card.appendChild(feedback);
       card.appendChild(nextBtn);
@@ -344,6 +344,10 @@
   }
 
   /* tap-to-pair matching: tap an item on the left, then its partner on the right */
+  function matchLabel(left) {
+    return typeof left === "string" ? left : left.text;
+  }
+
   function matcher(q, done) {
     var rights = shuffle(q.pairs.map(function (p, idx) { return { text: p[1], idx: idx }; }));
     var chosen = {}; // leftIdx -> rightIdx
@@ -352,7 +356,9 @@
     var L = h("div", { class: "qk-match-col", role: "group", "aria-label": "Items" });
     var R = h("div", { class: "qk-match-col", role: "group", "aria-label": "Matches" });
     var leftBtns = q.pairs.map(function (p, li) {
-      var b = h("button", { type: "button", class: "qk-match-item", "aria-pressed": "false" }, h("span", { class: "qk-tag", "aria-hidden": "true" }, String(li + 1)), h("span", null, p[0]));
+      var left = p[0];
+      var content = left.html ? h("span", { html: left.html }) : h("span", null, matchLabel(left));
+      var b = h("button", { type: "button", class: "qk-match-item", "aria-pressed": "false" }, h("span", { class: "qk-tag", "aria-hidden": "true" }, String(li + 1)), content);
       b.addEventListener("click", function () { active = li; paint(); });
       L.appendChild(b); return b;
     });
@@ -376,12 +382,12 @@
     });
     function paint() {
       leftBtns.forEach(function (b, li) { b.classList.toggle("is-active", active === li); b.setAttribute("aria-pressed", active === li ? "true" : "false");
-        b.setAttribute("aria-label", q.pairs[li][0] + (chosen[li] != null ? ", matched with " + q.pairs[chosen[li]][1] : ", not matched yet")); });
+        b.setAttribute("aria-label", matchLabel(q.pairs[li][0]) + (chosen[li] != null ? ", matched with " + q.pairs[chosen[li]][1] : ", not matched yet")); });
       rightBtns.forEach(function (b, ri) {
         var owner = Object.keys(chosen).filter(function (k) { return chosen[k] === rights[ri].idx; })[0];
         b.querySelector(".qk-tag").textContent = owner != null ? String(+owner + 1) : "?";
         b.classList.toggle("is-paired", owner != null);
-        b.setAttribute("aria-label", rights[ri].text + (owner != null ? ", matched with " + q.pairs[owner][0] : ""));
+        b.setAttribute("aria-label", rights[ri].text + (owner != null ? ", matched with " + matchLabel(q.pairs[owner][0]) : ""));
       });
       check.disabled = Object.keys(chosen).length !== q.pairs.length;
     }

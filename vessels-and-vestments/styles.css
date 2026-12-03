@@ -1,0 +1,197 @@
+/* Local additions to Quest Kit's Religion theme. */
+.vv { --vv-frame: #f5edf3; }
+.vv .vv-hero { isolation: isolate; }
+.vv-hero-illustration {
+  position: absolute;
+  inset: 50% 3% auto auto;
+  width: 150px;
+  transform: translateY(-50%) rotate(9deg);
+  pointer-events: none;
+}
+.vv-hero-illustration svg { display: block; width: 100%; height: auto; }
+@media (min-width: 641px) { .vv-hero { padding-right: 190px; } }
+@media (max-width: 640px) { .vv-hero-illustration { display: none; } }
+
+.vv-nav, .vv-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+.vv-nav { margin: 0 0 20px; }
+.vv-nav a {
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 2px solid var(--qk-line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--qk-ink);
+  font-weight: 850;
+  text-decoration: none;
+  touch-action: manipulation;
+  display: grid;
+  place-items: center;
+}
+.vv-nav a[aria-current], .vv-options button[aria-pressed="true"] {
+  border-color: var(--qk-accent);
+  background: var(--qk-accent-soft);
+  color: var(--qk-accent-shelf);
+}
+.vv-nav a[aria-current] { box-shadow: inset 0 -3px 0 var(--qk-accent); }
+.vv-nav a:hover, .vv-options button:hover { border-color: var(--qk-accent); }
+.vv-options { margin: 0 0 12px; }
+.vv-options .qk-btn { min-height: 48px; padding: 8px 12px; }
+.vv-heading { margin: 0 0 12px; }
+.vv-heading h2, .vv-category h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  line-height: 1.22;
+  letter-spacing: -.025em;
+}
+.vv-heading p { margin: 6px 0 0; color: var(--qk-muted); }
+.vv-start { margin-bottom: 22px; }
+.vv-class-visual { width: min(100%, 408px); }
+.vv .vv-quiz .vv-class-visual svg { display: block; width: 100%; height: auto; }
+.vv .vv-class-visual .vv-scene { box-shadow: none; }
+.vv-class-visual [data-leader] path + path { stroke-width: 2.4; }
+
+.vv-scenes { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px; }
+.vv-scenes-single { grid-template-columns: minmax(0, 520px); }
+.vv-scene {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--qk-line);
+  border-radius: 18px;
+  background: var(--qk-card);
+  box-shadow: var(--qk-shadow);
+  overflow: hidden;
+}
+.vv-scene h3 {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 1.07rem;
+}
+.vv-scene-frame { position: relative; background: var(--vv-frame); }
+.vv-scene-illustration svg { display: block; width: 100%; height: auto; }
+.vv-scene-detail {
+  border-top: 1px solid var(--qk-line);
+  padding: 12px 14px;
+  font-size: .98rem;
+}
+.vv-scene-detail strong { color: var(--qk-accent); }
+.vv-scene-detail p { margin: 3px 0 0; }
+
+.vv-pin {
+  position: absolute;
+  z-index: 1;
+  top: var(--pin-y);
+  left: var(--pin-x);
+  transform: translate(-50%, -50%);
+  display: grid;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--qk-accent-shelf);
+  font: inherit;
+  font-size: .92rem;
+  font-weight: 900;
+  isolation: isolate;
+}
+button.vv-pin { cursor: pointer; touch-action: manipulation; }
+.vv-pin::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  z-index: -1;
+  border: 2px solid var(--qk-accent-shelf);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px #5c0f2850;
+}
+.vv-pin-static { pointer-events: none; }
+.vv-pin.is-highlight { z-index: 2; color: #fff; }
+.vv-pin.is-highlight::before, button.vv-pin:hover:not(:disabled)::before {
+  background: var(--qk-accent);
+  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--qk-accent);
+}
+button.vv-pin:hover:not(:disabled) { color: #fff; }
+.vv-pin.is-matched { color: var(--qk-muted); }
+.vv-pin.is-matched::before { border-color: var(--qk-muted); background: #f4eff1; }
+
+.vv-category { margin: 22px 0 0; }
+.vv-term-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.vv .vv-term { margin: 0; padding: 14px; }
+.vv-term-art {
+  display: grid;
+  place-items: center;
+  min-height: 116px;
+  margin-bottom: 9px;
+  background: var(--vv-frame);
+  border-radius: 12px;
+}
+.vv-term-art svg { max-width: 100%; width: 110px; height: 106px; }
+.vv .vv-term h3 { color: var(--qk-accent-shelf); }
+.vv-appearance { color: var(--qk-muted); font-size: .91rem; }
+
+.vv-counter { font-weight: 850; color: var(--qk-muted); }
+.vv-flash { max-width: 630px; margin-inline: auto; }
+.vv-flash-words { margin: .4em 0; font-weight: 850; font-size: clamp(1.1rem, 4.6vw, 1.5rem); }
+.vv-flash-answer { margin: 12px 0; padding: 10px; border-radius: 12px; background: var(--qk-accent-soft); }
+.vv-flash [data-flip] { margin-top: 10px; }
+.vv-flash-art svg { display: block; width: min(180px, 100%); height: 160px; margin-inline: auto; }
+.vv-picture-panel .vv-scenes { margin: 12px 0; }
+.vv-picture-panel .vv-scene { box-shadow: none; }
+.vv .vv-picture-panel { padding: clamp(7px, 2.4vw, 20px); }
+.vv-picture-panel > :not(.vv-scenes) { margin-inline: clamp(3px, 1vw, 8px); }
+.vv-worksheet-form select { min-width: 0; }
+.vv .vv-label-note { margin-block: 8px 12px; color: var(--qk-muted); font-weight: 700; }
+
+.vv-launch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.vv-test-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vv .vv-launch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  width: 100%;
+  margin: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--qk-ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.vv-launch:hover { border-color: var(--qk-accent); }
+.vv-launch-title { font-size: 1.12rem; font-weight: 850; }
+.vv-launch-copy { grid-row: 2; color: var(--qk-muted); font-size: .94rem; }
+.vv-launch-arrow { grid-column: 2; grid-row: 1 / 3; align-self: center; color: var(--qk-accent); font-weight: 900; }
+.vv-quiz-back { margin: 0 0 14px; }
+.vv-quiz { scroll-margin-top: 12px; }
+.vv-quiz .qk-q-visual svg { width: min(180px, 100%); height: 150px; }
+.vv-quiz .qk-choice-text { min-width: 0; }
+.vv-quiz .qk-choice-text svg, .vv-quiz .qk-correct svg { display: block; width: min(88px, 100%); height: 86px; }
+.vv-quiz .qk-input { min-width: 0; }
+.vv-quiz .qk-match-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.vv-quiz .qk-match-item { min-width: 0; overflow-wrap: anywhere; }
+.vv-quiz .qk-match-item svg { display: block; width: min(82px, 100%); height: 78px; }
+.vv-quiz .qk-match-item > :last-child { min-width: 0; }
+@media (max-width: 700px) {
+  .vv-scenes { grid-template-columns: minmax(0, 1fr); }
+  .vv-term-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vv-test-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .vv-nav a { padding-inline: 10px; }
+  .vv-term-grid, .vv-launch-grid { grid-template-columns: minmax(0, 1fr); }
+  .vv .qk-match-item { gap: 5px; padding-inline: 6px; font-size: .92rem; }
+  .vv .qk-match-item .qk-tag { width: 22px; height: 22px; font-size: .8rem; }
+}

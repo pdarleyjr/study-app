@@ -7,7 +7,7 @@ Everything is plain HTML, CSS and JavaScript. There is no build step and no serv
 
 The home page (`index.html`) shows two big grade cards:
 
-- **5th Grade Study Guides** opens `fifth-grade/index.html`, which shows Today's Plan (while it is active), the four newer guides (see "Newer 5th-grade guides" below) and the seven original 5th-grade games below. Those games stay at their original URLs (for example `math-mission/`), so old bookmarks and home-screen links still work.
+- **5th Grade Study Guides** opens `fifth-grade/index.html`, which shows Today's Plan (while it is active), the newer guides (see "Newer 5th-grade guides" below) and the seven original 5th-grade games below. Those games stay at their original URLs (for example `math-mission/`), so old bookmarks and home-screen links still work.
 - **2nd Grade Study Guides** opens `second-grade/index.html`, which lists the 2nd-grade games. New 2nd-grade games live under `second-grade/<guide>/`.
 
 | Game | Folder | What it covers |
@@ -128,14 +128,15 @@ The home page (`index.html`) shows two big grade cards:
 
 The state outlines in `northeast-states/` come from US Census Bureau boundary data (public domain, via the `us-atlas` package). They were projected with an Albers projection and simplified so the whole game stays one small file.
 
-## Newer 5th-grade guides (November 2026)
+## Newer 5th-grade guides
 
-Four guides share a small toolkit, `assets/quest-kit.js` + `assets/quest-kit.css` (quiz runner with first-try scoring and one fix-it round, full-screen zoom/pan image viewer, step bar, safe storage, confetti). The build contract is `docs/new-guides-contract.md`; source notes are in `docs/sources/`.
+These guides share a small toolkit, `assets/quest-kit.js` + `assets/quest-kit.css` (quiz runner with first-try scoring and one fix-it round, full-screen zoom/pan image viewer, step bar, safe storage, confetti). The build contract is `docs/new-guides-contract.md`; source notes are in `docs/sources/`.
 
 | Guide | Folder | What it covers |
 | --- | --- | --- |
 | Fractions: Quick Review | `fractions-review/` | Mixed numbers and fractions ≥ 1 (workbook p.47). 25 min: check homework against the original answer photo (odd problems only), visual review cards, 8-question quiz, fix your misses. |
 | Religion Quest: Sacraments | `sacraments-quest/` | Unit 1 Review pp. 45–47. 25 min: check pages 46–47 against the original answer photos, Sacraments of Initiation + vocabulary review and sorting game, 10-question quiz. |
+| Vessels and Vestments | `vessels-and-vestments/` | Religion, Chapter 5, p. 39. Illustrated priest and altar, numbered worksheet, 10-question picture test, flashcards, vocabulary games, and optional 10-, 20-, or 30-question mixed reviews. |
 | Matter Lab: Solids, Liquids & Gases | `matter-lab/` | HMH Florida Science pp. 231–241 (SC.5.P.8.1). `#lesson`: 10-minute lab (Particle Explorer, Heat & Cool Lab, Density Detective, Matter Detective). `#challenge`: 15-minute Science Challenge. |
 | Wild Robot Quest: The Truth & The Allies | `wild-robot-quest/` | *The Wild Robot Escapes* chapters 38–39 (family summary of pp. 103–107). 10 minutes: chapter cards, tap-through timeline, big ideas, 6-question quiz. |
 
