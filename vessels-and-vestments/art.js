@@ -105,11 +105,15 @@
     ${pitcher(50, 20, "#8dc3d3")}
   `;
 
-  const paten = `
+  const patenBase = `
     ${shadow(50, 69, 42, 7)}
     <path fill="${gold}" d="M6 52Q6 75 50 75Q94 75 94 52Z"/>
     <ellipse cx="50" cy="52" rx="44" ry="18" fill="${paleGold}"/>
     <ellipse cx="50" cy="52" rx="33" ry="12" fill="${gold}" stroke="#aa612e"/>
+  `;
+
+  const paten = `
+    ${patenBase}
     <ellipse cx="50" cy="50" rx="16" ry="8.5" fill="#e8c997"/>
     <ellipse cx="50" cy="47" rx="16" ry="8.5" fill="${cream}"/>
     <g transform="translate(50 47) scale(1 .67)">${cross(0, 0, 4, "#a87c49")}</g>
@@ -141,8 +145,7 @@
 
   function svg(viewBox, title, description, drawing) {
     const accessibleName = title ? `${title}. ${description}` : description;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" role="img"
-      aria-label="${accessibleName}" style="display:block;width:100%;height:auto">
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" role="img" aria-label="${accessibleName}">
       ${title ? `<title>${title}</title>` : ""}<desc>${description}</desc>
       <g stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${drawing}</g>
     </svg>`;
@@ -154,72 +157,107 @@
     return svg(viewBox, answerHidden ? "" : name, description, drawing);
   }
 
-  function leader(path, x, y) {
-    return `<path d="${path}" fill="none" stroke="${rose}" stroke-width="1.6"/>
-      <circle cx="${x}" cy="${y}" r="3.1" fill="${rose}" stroke="#fff9f2" stroke-width="1.3"/>`;
+  function illustratedScene(height, description, drawing, callouts) {
+    const leaders = callouts.map(({ id, target, bend, pin }) => `
+      <g data-leader="${id}" aria-hidden="true">
+        <path d="M${target.join(" ")}L${bend.join(" ")}L${pin.join(" ")}" fill="none"
+          stroke="#fffdf5" stroke-width="4"/>
+        <path d="M${target.join(" ")}L${bend.join(" ")}L${pin.join(" ")}" fill="none"
+          stroke="${rose}" stroke-width="1.4"/>
+        <circle cx="${target[0]}" cy="${target[1]}" r="3" fill="${rose}" stroke="#fffdf5" stroke-width="1.2"/>
+      </g>`).join("");
+    return {
+      html: svg(`0 0 320 ${height}`, "", description, drawing + leaders),
+      spots: callouts.map(({ id, pin }) => ({ id, x: pin[0] / 320 * 100, y: pin[1] / height * 100 }))
+    };
   }
 
-  function spot(id, x, y, height) {
-    return { id, x: x / 320 * 100, y: y / height * 100 };
-  }
+  const raisedHand = `
+    <path fill="#bd825b" d="M49 113L45 103Q38 98 34 91L30 81Q28 77 30 76Q32 75 35 79
+      L39 85L33 70Q32 67 34 66Q36 65 38 68L45 80L41 67Q40 64 42 63Q44 62 46 66
+      L51 80L49 70Q48 67 50 66Q52 66 53 70L59 88L62 83Q65 80 67 83Q68 85 66 89
+      L62 101L64 110Z"/>
+    <path d="M45 87Q53 87 56 95M45 101Q50 102 54 106" fill="none" stroke="#94573f" stroke-width="1.3"/>`;
 
   function priestScene() {
-    const height = 330;
+    const height = 274;
     const drawing = `
-      <rect width="320" height="${height}" rx="18" fill="#faedf0" stroke="none"/>
-      <path d="M35 279V127Q35 62 132 23Q229 62 229 127V279Z"
-        fill="#f3dce4" stroke="#e4bbc9" stroke-width="1.5"/>
-      <path d="M47 269V130Q47 73 132 37Q217 73 217 130V269" fill="none" stroke="#fff8f8"/>
-      ${shadow(132, 313, 88, 8)}
-      <g transform="translate(24 43) scale(2.16)">
-        <g transform="scale(1 1.09)">${alb}</g>
-        <g transform="translate(11 1) scale(.78)">${items.stole[3]}</g>
-        ${chasuble}
-      </g>
-      ${leader("M152 85L202 53H272", 152, 85)}
-      ${leader("M179 296L222 230H272", 179, 296)}
-      ${leader("M174 156H272", 174, 156)}
+      <rect width="320" height="${height}" fill="#e1eef3" stroke="none"/>
+      <path d="M0 241Q160 219 320 241V274H0Z" fill="#d6e5ea" stroke="none"/>
+      ${shadow(160, 257, 64, 7)}
+      <path fill="#383236" d="M130 247H150V255H124Q124 250 130 247ZM170 247H190Q196 250 196 255H170Z"/>
+      ${raisedHand}<g transform="translate(320 0) scale(-1 1)">${raisedHand}</g>
+      <path fill="#a86b4d" d="M147 94H173L178 120Q160 130 142 120Z"/>
+      <path fill="#bd825b" d="M135 78C126 75 127 94 138 93M185 78C194 75 193 94 182 93"/>
+      <path fill="#c88b62" d="M135 65Q160 47 185 65V85Q185 101 174 109Q160 117 146 109Q135 101 135 85Z"/>
+      <path fill="#392c30" d="M133 83Q126 68 133 55Q137 47 146 44Q160 34 174 45Q184 45 188 55
+        Q193 68 187 83L182 75Q180 64 175 60Q160 70 143 66Q139 72 138 81Z"/>
+      <path fill="none" stroke="#5a413f" stroke-width="1.5" d="M138 56Q148 45 165 47M147 77q4-3 8 0m10 0q4-3 8 0
+        M161 81l-2 10 4 1m-9 7q6 4 12 0"/>
+      <circle cx="152" cy="82" r="1.5" fill="${ink}" stroke="none"/>
+      <circle cx="169" cy="82" r="1.5" fill="${ink}" stroke="none"/>
+
+      <path fill="#fffcf1" d="M143 110Q160 120 177 110L183 124L217 140L251 114L268 104L278 129
+        Q259 157 227 178L221 185L217 247Q160 260 103 247L99 185L93 178Q61 157 42 129L52 104
+        L69 114L103 140L137 124Z"/>
+      <path d="M142 117Q160 128 178 117M141 124Q159 134 179 123M48 132l20-14m184 0 20 14
+        M114 244q8 4 15 2m62 0q7 2 15-2" fill="none" stroke="#c6b8aa" stroke-width="1.4"/>
+      <path fill="#397354" d="M139 114L129 118Q121 123 118 136L124 201H142L140 130Z
+        M181 114L191 118Q199 123 202 136L196 201H178L180 130Z"/>
+      <path fill="none" stroke="#87a979" stroke-width="1.4" d="M136 118Q126 123 124 133M184 118Q194 123 196 133"/>
+      <path fill="#9a9e54" d="M122 128Q143 155 160 154Q177 155 198 128Q212 135 221 140
+        Q238 131 251 115L263 135Q251 161 223 176L224 230Q160 246 96 230L97 176Q69 161 57 135
+        L69 115Q82 131 99 140Q108 135 122 128Z"/>
+      <path fill="#747e45" stroke="none" d="M68 135Q84 154 106 165L111 230L98 228V175Q76 161 61 140Z
+        M252 135Q236 154 214 165L209 230L222 228V175Q244 161 259 140Z"/>
+      <path fill="none" stroke="#c9c47a" stroke-width="1.5" d="M123 133Q160 180 197 133M103 145q18 24 20 67
+        M217 145q-18 24-20 67M120 229Q160 239 200 229"/>
+      <path fill="#69713f" stroke="#687044" stroke-width="1.2" d="M147 155Q160 163 173 155L174 225
+        Q160 234 146 225Z"/>
+      <path d="M160 170v42m-10-29h20" fill="none" stroke="#ebd686" stroke-width="3.8"/>
     `;
-    return {
-      html: svg("0 0 320 330", "Three layers",
-        "A long white robe shows at the hem. Two narrow gold bands peek out at the neck of a wide rose-colored outer garment.", drawing),
-      spots: [
-        spot("stole", 272, 53, height),
-        spot("alb", 272, 230, height),
-        spot("chasuble", 272, 156, height)
-      ]
-    };
+    return illustratedScene(height, "A priest with both hands raised. Narrow green bands show beside the white neckline of a broad olive garment.", drawing, [
+      { id: "stole", target: [132, 126], bend: [103, 85], pin: [61, 35] },
+      { id: "alb", target: [172, 129], bend: [210, 89], pin: [259, 35] },
+      { id: "chasuble", target: [111, 157], bend: [73, 186], pin: [35, 215] }
+    ]);
   }
 
-  // Each entry places the object and its callout independently on the table.
-  const altarLayout = [
-    { id: "chalice", x: 20, y: 25, scale: 1, pinX: 130, pinY: 47, dotX: 102, dotY: 47 },
-    { id: "ciborium", x: 173, y: 25, scale: 1, pinX: 284, pinY: 48, dotX: 250, dotY: 62 },
-    { id: "pall", x: 20, y: 124, scale: 1, pinX: 130, pinY: 145, dotX: 99, dotY: 159 },
-    { id: "purificator", x: 166, y: 124, scale: 1.08, pinX: 284, pinY: 147, dotX: 253, dotY: 158 },
-    { id: "cruets", x: 17, y: 230, scale: 1.08, pinX: 130, pinY: 249, dotX: 100, dotY: 283 },
-    { id: "paten", x: 172, y: 238, scale: 1, pinX: 284, pinY: 251, dotX: 247, dotY: 277 },
-    { id: "corporal", x: 52, y: 332, scale: 1.64, pinX: 249, pinY: 383, dotX: 192, dotY: 401 }
-  ];
-
   function altarScene() {
-    const height = 484;
-    const drawings = altarLayout.map(({ id, x, y, scale }) =>
-      `<g transform="translate(${x} ${y}) scale(${scale})">${items[id][3]}</g>`
-    ).join("");
-    const leaders = altarLayout.map(({ dotX, dotY, pinX, pinY }) =>
-      leader(`M${dotX} ${dotY}L${pinX - 17} ${pinY}H${pinX}`, dotX, dotY)
-    ).join("");
-    return {
-      html: svg(`0 0 320 ${height}`, "Seven objects on the altar",
-        "From the upper left, row by row: an open gold cup and a covered gold bowl, a stiff white square and a long folded cloth, two handled pitchers and a shallow plate with a wafer. A large cloth is spread flat at the bottom.", `
-        <rect width="320" height="${height}" rx="18" fill="#f4dce2" stroke="none"/>
-        <rect x="7" y="7" width="306" height="470" rx="13" fill="#fff4e9" stroke="#d8a7b6"/>
-        <path d="M14 124H306M14 227H306M14 331H306" fill="none"
-          stroke="#e4c3ba" stroke-width="1" stroke-dasharray="2 5"/>
-        ${drawings}${leaders}`),
-      spots: altarLayout.map(({ id, pinX, pinY }) => spot(id, pinX, pinY, height))
-    };
+    const height = 278;
+    const drawing = `
+      <rect width="320" height="${height}" fill="#e1eef3" stroke="none"/>
+      <path fill="#d6ba88" stroke="#94794e" d="M0 198H320V278H0Z"/>
+      <path fill="#babd7d" stroke="#858653" d="M0 143H320V204H0Z"/>
+      <path d="M0 198H320" stroke="#e0d39c" stroke-width="3"/>
+      <path fill="#fffaf0" stroke="#b4a697" d="M77 143L214 143L226 191Q193 195 147 191Q105 195 64 191Z"/>
+      <path d="M76 159H218M70 176H221M120 144l-4 48m58-48 4 48" fill="none" stroke="#d7c8bb" stroke-width="1.2"/>
+      ${cross(136, 185, 3.5, "#9c5869")}
+
+      <g transform="translate(13 107) scale(.64)">${pitcher(3, 11, "#8dc3d3")}${pitcher(50, 14, "#ad5262")}</g>
+      <g transform="translate(70 76) scale(.9)">${chalice}</g>
+      <path fill="#e2dacf" d="M78 94L117 103L150 92V96L117 107L78 98Z"/>
+      <path fill="#fffdf1" d="M78 94L109 81L150 92L117 103Z"/>
+      <path d="M105 89l15 4m-10 4 8-8" fill="none" stroke="#b59088" stroke-width="1.4"/>
+      <g transform="translate(143 65) scale(1.02)">${ciborium}</g>
+      <g transform="translate(111 125) scale(.91)">
+        ${patenBase}
+        <g fill="${cream}" stroke="#c6a470" stroke-width="1.1">
+          <ellipse cx="34" cy="52" rx="9" ry="5.6"/><ellipse cx="48" cy="55" rx="9" ry="5.6"/>
+          <ellipse cx="58" cy="49" rx="9" ry="5.6"/><ellipse cx="47" cy="45" rx="9" ry="5.6"/>
+        </g>
+      </g>
+      <g transform="translate(237 132) scale(.77)">${purificator}</g>
+    `;
+    return illustratedScene(height, "Two handled pitchers and two gold containers sit on an altar. A stiff square caps the cup, a plate sits just in front of the lidded bowl, and a folded cloth rests on the far right.", drawing, [
+      { id: "chalice", target: [102, 116], bend: [68, 80], pin: [35, 35] },
+      { id: "ciborium", target: [207, 118], bend: [225, 65], pin: [227, 35] },
+      { id: "pall", target: [118, 91], bend: [115, 61], pin: [115, 35] },
+      { id: "purificator", target: [275, 168], bend: [285, 212], pin: [285, 241] },
+      { id: "cruets", target: [33, 147], bend: [28, 212], pin: [34, 241] },
+      { id: "paten", target: [151, 176], bend: [124, 213], pin: [111, 241] },
+      { id: "corporal", target: [195, 187], bend: [199, 217], pin: [199, 241] }
+    ]);
   }
 
   function scene(group) {

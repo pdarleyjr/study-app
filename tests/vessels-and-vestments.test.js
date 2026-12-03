@@ -4,7 +4,7 @@ const test = require("node:test");
 const vm = require("node:vm");
 const data = require("../vessels-and-vestments/data.js");
 
-const { items, categories, worksheet, confused, bank, buildTest, buildPractice } = data;
+const { items, categories, worksheet, confused, bank, buildTest, buildPractice, buildPictureTest } = data;
 const itemById = new Map(items.map(item => [item.id, item]));
 
 test("preserves the page 39 definitions, categories, and worksheet order", () => {
@@ -102,8 +102,12 @@ test("choice and sort practice use distinct options and score the correct slot",
 });
 
 test("spelling practice accepts case and surrounding whitespace while checking every letter", () => {
-  const questions = buildPractice("spelling");
+  const questions = buildPractice("spelling", () => "<svg></svg>");
   assert.equal(questions.length, items.length);
+  assert.deepEqual(new Set(questions.slice(0, 5).map(question => question.itemId)),
+    new Set(["ciborium", "purificator", "chasuble", "corporal", "chalice"]));
+  assert.ok(questions.slice(0, 5).every(question => question.hint));
+  assert.ok(questions.every(question => question.visualHtml === "<svg></svg>"));
   for (const question of questions) {
     const item = itemById.get(question.itemId);
     assert.equal(question.type, "short");
@@ -136,7 +140,11 @@ test("matching rounds cover all terms with simultaneous pairs, including the con
         ));
         assert.ok(item);
         if (mode === "matching-words") assert.equal(left, item.name);
-        else assert.deepEqual(left, { html: "<svg></svg>", text: item.appearance });
+        else {
+          assert.equal(left.html, "<svg></svg>");
+          assert.equal(left.text, item.appearance);
+          assert.equal(String(left), item.appearance);
+        }
         seen.push(item.id);
       }
     }
@@ -148,12 +156,34 @@ test("matching rounds cover all terms with simultaneous pairs, including the con
     assert.equal(left, items.find(item => item.name === right).appearance);
   }
 
-  const confusionRounds = buildPractice("confused");
+  const confusionRounds = buildPractice("confused", art);
   assert.equal(confusionRounds.length, confused.length);
   for (const group of confused) {
     const expected = group.map(id => itemById.get(id).name).sort();
     assert.ok(confusionRounds.some(question =>
-      question.pairs.map(([left]) => left).sort().join() === expected.join()
+      question.pairs.every(([left]) => left.html === "<svg></svg>") &&
+      question.pairs.map(([, name]) => name).sort().join() === expected.join()
     ));
   }
+});
+
+test("class picture test covers every term by sight with one correct name per item", () => {
+  const names = new Map(items.map(item => [item.id, item.name]));
+  const orders = new Set();
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const questions = buildPictureTest(item => "<svg data-item='" + item.id + "'></svg>");
+    assert.equal(questions.length, 10);
+    assert.deepEqual(new Set(questions.map(question => question.itemId)), new Set(names.keys()));
+    orders.add(questions.map(question => question.itemId).join(","));
+    for (const question of questions) {
+      const correct = names.get(question.itemId);
+      assert.equal(question.type, "mc");
+      assert.equal(question.prompt, "Which item is marked in the picture?");
+      assert.match(question.visualHtml, new RegExp("data-item='" + question.itemId + "'"));
+      assert.equal(question.choices[question.answer], correct);
+      assert.equal(new Set(question.choices).size, 4);
+      assert.ok(question.explain.startsWith(correct));
+    }
+  }
+  assert.ok(orders.size > 1, "each attempt can use a different picture order");
 });

@@ -33,6 +33,7 @@
 
   const itemById = Object.fromEntries(items.map(item => [item.id, item]));
   const categoryNames = categories.map(category => category.name);
+  const spellingFocus = new Set(["ciborium", "purificator", "chasuble", "corporal", "chalice"]);
   const contextById = Object.fromEntries(rows.map(([name, , , , context]) => [name.toLowerCase(), context]));
   const kinds = ["choice", "definition", "picture", "fill-in", "true-false", "match", "spelling", "sort"];
   const bank = items.flatMap(item => kinds.map(kind => ({
@@ -79,7 +80,8 @@
     const names = mode === "matching-picture-names";
     const pairs = shuffle(group).map(item => {
       const html = pictures && art?.(item.id, { answerHidden: true });
-      const left = pictures ? (html ? { html, text: item.appearance } : item.appearance) : item.name;
+      // A browser still updating from the previous offline cache can render the clue as text.
+      const left = html ? { html, text: item.appearance, toString() { return this.text; } } : pictures ? item.appearance : item.name;
       return [left, names ? item.name : item.definition];
     });
     const subject = pictures ? (art ? "picture or visual clue" : "visual clue") : "word";
@@ -145,12 +147,27 @@
   function buildPractice(mode, art) {
     switch (mode) {
       case "choice":
-      case "spelling":
       case "sort":
         return shuffle(items).map(item => render(descriptorById[item.id + "-" + mode], art));
+      case "spelling": {
+        const ordered = shuffle(items).sort((a, b) =>
+          Number(spellingFocus.has(b.id)) - Number(spellingFocus.has(a.id)));
+        return ordered.map(item => {
+          const question = render(descriptorById[item.id + "-spelling"], art);
+          const visualHtml = art?.(item.id, { answerHidden: true });
+          if (visualHtml) {
+            question.visualHtml = visualHtml;
+            question.prompt = "Spell the name of this item.";
+          }
+          if (spellingFocus.has(item.id)) {
+            question.hint = "Starts with " + item.name[0] + " · " + item.name.length + " letters.";
+          }
+          return question;
+        });
+      }
       case "confused":
         return shuffle(confused).map(ids => matching({ id: "confused-" + ids[0] },
-          ids.map(id => itemById[id]), "matching-words"));
+          ids.map(id => itemById[id]), "matching-picture-names", art));
       case "matching-words":
       case "matching-picture-names":
       case "matching-picture-definitions": {
@@ -163,7 +180,16 @@
     }
   }
 
-  const data = { items, categories, worksheet, confused, bank, buildTest, buildPractice };
+  function buildPictureTest(drawTarget) {
+    return shuffle(items).map(item => multipleChoice({
+      id: "class-picture-" + item.id,
+      itemId: item.id,
+      visualHtml: drawTarget(item),
+      explain: item.name + " · " + item.appearance,
+    }, "Which item is marked in the picture?", item.name, related(item).map(other => other.name)));
+  }
+
+  const data = { items, categories, worksheet, confused, bank, buildTest, buildPractice, buildPictureTest };
   if (typeof module !== "undefined" && module.exports) module.exports = data;
   else window.VesselsData = data;
 })();

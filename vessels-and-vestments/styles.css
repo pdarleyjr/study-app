@@ -53,6 +53,7 @@
 .vv-class-visual { width: min(100%, 408px); }
 .vv .vv-quiz .vv-class-visual svg { display: block; width: 100%; height: auto; }
 .vv .vv-class-visual .vv-scene { box-shadow: none; }
+.vv-class-visual [data-leader] path + path { stroke-width: 2.4; }
 
 .vv-scenes { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px; }
 .vv-scenes-single { grid-template-columns: minmax(0, 520px); }

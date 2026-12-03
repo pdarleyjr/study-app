@@ -24,6 +24,11 @@
     const scene = scenes[group];
     const frame = h("div", { class: "vv-scene-frame", "data-scene": group },
       h("div", { class: "vv-scene-illustration", html: scene.html }));
+    if (opts.onlyHighlight) {
+      frame.querySelectorAll("[data-leader]").forEach(leader => {
+        if (leader.dataset.leader !== opts.highlight) leader.remove();
+      });
+    }
     for (const { id, x, y } of scene.spots) {
       const number = numbers.get(id);
       const named = opts.study ? " · " + terms.get(id).name : "";
@@ -70,25 +75,10 @@
   }
 
   function classTest() {
-    return shuffle(worksheet).map(id => {
-      const item = terms.get(id);
-      const group = numbers.get(id) <= 3 ? "priest" : "altar";
-      const close = window.VesselsData.confused.find(pair => pair.includes(id))
-        ?.filter(key => key !== id) || [];
-      const sameCategory = shuffle(items.filter(term =>
-        term.id !== id && term.category === item.category && !close.includes(term.id)));
-      const options = shuffle([item, ...close.map(key => terms.get(key)), ...sameCategory.slice(0, Math.max(0, 3 - close.length))]);
-      const visual = sceneCard(group, { highlight: id, onlyHighlight: true });
-      return {
-        id: "class-picture-" + id,
-        itemId: id,
-        type: "mc",
-        prompt: "Which item is marked in the picture?",
-        visualHtml: h("div", { class: "vv-class-visual" }, visual, h("span", { class: "qk-sr" }, item.appearance)).outerHTML,
-        choices: options.map(term => term.name),
-        answer: options.indexOf(item),
-        explain: item.name + " · " + item.appearance
-      };
+    return window.VesselsData.buildPictureTest(item => {
+      const group = numbers.get(item.id) <= 3 ? "priest" : "altar";
+      const visual = sceneCard(group, { highlight: item.id, onlyHighlight: true });
+      return h("div", { class: "vv-class-visual" }, visual, h("span", { class: "qk-sr" }, item.appearance)).outerHTML;
     });
   }
 
