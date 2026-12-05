@@ -17,7 +17,7 @@
     ["all", "All around the clock", "Play with every five-minute mark."]
   ];
   const speech = window.speechSynthesis;
-  let escapeRoute = null;
+  let activeMode = null;
 
   function button(label, action, attrs = {}) {
     return h("button", { type: "button", class: "qk-btn qk-btn-ghost", onclick: action, ...attrs }, label);
@@ -60,25 +60,31 @@
 
   function study() {
     let hour = 1, minute = 0;
-    const spoken = h("p", { class: "lh-say", lang: "es", "data-spoken": "", tabindex: "-1" });
-    const digital = h("output", { class: "lh-digital", "aria-label": "Time shown", "data-digital": "" });
+    const spoken = h("p", { class: "lh-say", lang: "es", "data-spoken": "", tabindex: "-1", "aria-live": "polite" });
+    const digital = h("output", { class: "lh-digital", "aria-label": "Time shown", "aria-live": "off", "data-digital": "" });
     const tip = h("p", { class: "lh-tip" });
     const examples = [[1, 0], [2, 5], [2, 40]];
+    function chooseTime(hr, min) {
+      dial.show(hr, min);
+      update(hr, min);
+    }
     const samples = h("div", { class: "lh-examples" }, examples.map(([hr, min]) => button(
-      data.digital(hr, min), () => {
-        dial.show(hr, min);
-        update(hr, min);
-      }, { "data-example": data.digital(hr, min), "aria-label": "Show " + data.digital(hr, min) })));
+      data.digital(hr, min), () => chooseTime(hr, min), { "data-example": data.digital(hr, min), "aria-label": "Show " + data.digital(hr, min) })));
     const dial = clock.create({ hour, minute, guide: true, label: "Practice clock", onChange: update });
     lesson.append(
-      heading("Move the hands", "Pick the short or long hand, then tap a number or drag. Use the buttons to move one step."),
+      h("div", { class: "lh-explore-intro" },
+        heading("Move the hands", "Choose a hand. Tap a number, drag the hand, or use + and −."),
+        button("Try 2:05 →", () => {
+          chooseTime(2, 5);
+          spoken.focus();
+        }, { class: "qk-btn qk-btn-primary", "data-try-clock": "" })),
       h("div", { class: "lh-study-grid" },
-        h("section", { class: "lh-clock-panel", "aria-label": "Interactive clock" }, dial.el),
         h("section", { class: "lh-reading-panel" },
-          h("h3", { lang: "es" }, "¿Qué hora es?"),
-          h("div", { class: "lh-reading", "aria-live": "polite" }, digital, spoken, tip),
-          listenLine(() => data.phrase(hour, minute)),
-          h("div", { class: "lh-source-examples" }, h("h3", null, "Try the examples from class"), samples))),
+          h("div", { class: "lh-reading-header" }, h("h3", { lang: "es" }, "¿Qué hora es?"), digital),
+          spoken, tip,
+          listenLine(() => data.phrase(hour, minute))),
+        h("section", { class: "lh-clock-panel", "aria-label": "Interactive clock" }, dial.el),
+        h("div", { class: "lh-source-examples" }, h("h3", null, "Times from class"), samples)),
       h("section", { class: "lh-rules", "aria-label": "Clock tips" },
         h("article", null, h("strong", { lang: "es" }, "En punto"), h("p", null, "Long hand on 12. Say the hour.")),
         h("article", null, h("strong", { lang: "es" }, "Y"), h("p", null, "Long hand from 1 to 6. Count minutes past the hour.")),
@@ -90,8 +96,7 @@
             h("span", { class: "lh-minute-number" }, ":" + String(min).padStart(2, "0")),
             h("span", { lang: "es" }, data.parts(hour, min).tail)
           ], () => {
-            dial.show(hour, min);
-            update(hour, min);
+            chooseTime(hour, min);
             spoken.focus();
           }, { "data-minute-example": min })))));
 
@@ -228,7 +233,8 @@
       const buttons = h("div", { class: "qk-row" },
         missed.length ? button("Practice missed clocks", () => startRound(mode, level, missed),
           { class: "qk-btn qk-btn-primary", "data-retry": "" }) : null,
-        button("Play again", () => startRound(mode, level)));
+        button("Play again", () => startRound(mode, level),
+          { class: "qk-btn " + (missed.length ? "qk-btn-ghost" : "qk-btn-primary") }));
       panel.replaceChildren(h("section", { class: "qk-panel qk-center lh-result", "data-result": "" },
         title, h("p", { class: "qk-big" }, right + " / " + questions.length),
         h("p", null, "Correct on this round"), buttons));
@@ -240,7 +246,7 @@
   const screens = { study, read: () => practice("read"), set: () => practice("set"), challenge };
   function show(mode, focus) {
     speech?.cancel();
-    escapeRoute = mode;
+    activeMode = mode;
     lesson.replaceChildren();
     for (const link of nav.querySelectorAll("a")) {
       if (link.dataset.mode === mode) link.setAttribute("aria-current", "page");
@@ -271,7 +277,7 @@
   document.querySelector(".lh-hero-art").append(clock.create({ hour: 10, minute: 10 }).el);
   window.addEventListener("hashchange", () => {
     const key = fromHash();
-    if (key !== escapeRoute) show(key, true);
+    if (key !== activeMode) show(key, true);
   });
   show(fromHash(), false);
 }());

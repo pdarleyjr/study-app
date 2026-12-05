@@ -160,7 +160,7 @@
 
       status = document.createElement("div");
       status.className = "lh-clock-status";
-      status.setAttribute("role", "status");
+      if (!guide) status.setAttribute("role", "status");
       Object.assign(status.style, { position: "absolute", width: "1px", height: "1px", overflow: "hidden", clipPath: "inset(50%)" });
       el.append(status);
       dial.addEventListener("pointerdown", startPointer);

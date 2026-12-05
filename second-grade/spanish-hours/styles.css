@@ -98,12 +98,22 @@ body.lh {
   line-height: 1.15;
 }
 .lh-heading p { margin: .4em 0 0; color: var(--qk-muted); }
+.lh-explore-intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 15px; margin-bottom: 14px; }
+.lh-explore-intro .lh-heading { margin: 0; }
+.lh-explore-intro button { flex: none; }
+.lh-reading-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 5px 12px; margin-bottom: 9px; }
 .lh-study-grid, .lh-round-grid {
   display: grid;
   grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
   gap: 15px;
   align-items: start;
 }
+.lh-study-grid {
+  grid-template-areas: "clock live" "clock extras";
+  grid-template-rows: auto 1fr;
+}
+.lh-study-grid .lh-clock-panel { grid-area: clock; }
+.lh-reading-panel { grid-area: live; }
 .lh-clock-panel, .lh-reading-panel, .lh-response, .lh-rules article {
   min-width: 0;
   border: 2px solid var(--lh-stroke);
@@ -143,7 +153,6 @@ body.lh {
 }
 .lh-digital {
   display: inline-block;
-  margin: 10px 0;
   padding: 2px 13px;
   border-radius: 11px;
   background: var(--lh-gold);
@@ -172,11 +181,12 @@ body.lh {
 .lh-listen { min-height: 48px; padding: 8px 13px; }
 .lh-speech-status { font-size: .94rem; font-weight: 680; color: var(--qk-muted); }
 .lh-source-examples {
-  margin-top: 17px;
-  border-top: 1px solid var(--lh-stroke);
-  padding-top: 13px;
+  grid-area: extras;
+  align-self: start;
+  min-width: 0;
+  padding: 0 4px;
 }
-.lh .lh-source-examples h3 { font-size: 1.02rem; }
+.lh .lh-source-examples h3 { margin: 0; font-size: 1.02rem; }
 .lh-examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
 .lh-examples button { min-width: 64px; min-height: 48px; padding: 7px 11px; font-variant-numeric: tabular-nums; }
 .lh-rules {
@@ -249,6 +259,7 @@ body.lh {
 .lh .lh-result h3 { margin-bottom: 6px; font-size: 1.4rem; }
 @media (max-width: 650px) {
   .lh-study-grid, .lh-round-grid, .lh-levels { grid-template-columns: minmax(0, 1fr); }
+  .lh-study-grid { grid-template-areas: "live" "clock" "extras"; grid-template-rows: auto; }
   .lh-round-grid { grid-template-areas: "prompt" "clock" "response"; grid-template-rows: auto; }
   .lh-rules { grid-template-columns: minmax(0, 1fr); }
   .lh-hero { min-height: 136px; }
