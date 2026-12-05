@@ -1,7 +1,7 @@
 /* Study Quest service worker: lets the games open with no Wi-Fi after the first visit.
    Pages: network first (so updates show up), falling back to the saved copy.
    Other files: saved copy first, refreshed in the background. */
-var CACHE = "studyquest-v14";
+var CACHE = "studyquest-v15";
 var SCOPE = self.registration.scope;
 var PRECACHE = [
   "", "index.html", "manifest.webmanifest",
@@ -34,7 +34,9 @@ var PRECACHE = [
   "fifth-grade/", "second-grade/",
   "second-grade/spanish-days/", "second-grade/spanish-days/styles.css", "second-grade/spanish-days/data.js", "second-grade/spanish-days/speech.js",
   "second-grade/spanish-days/store.js", "second-grade/spanish-days/ui.js", "second-grade/spanish-days/quiz.js", "second-grade/spanish-days/parent.js",
-  "second-grade/spanish-days/game.js"
+  "second-grade/spanish-days/game.js",
+  "second-grade/spanish-hours/", "second-grade/spanish-hours/styles.css", "second-grade/spanish-hours/data.js",
+  "second-grade/spanish-hours/clock.js", "second-grade/spanish-hours/app.js"
 ];
 
 self.addEventListener("install", function (e) {

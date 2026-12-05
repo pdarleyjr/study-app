@@ -1,0 +1,271 @@
+/* Grade 2 clock activities build on Study Quest's shared tap targets and scores. */
+body.lh {
+  --qk-ink: #15213f;
+  --qk-muted: #47586b;
+  --qk-accent: #0b665f;
+  --qk-accent-shelf: #084942;
+  --qk-accent-soft: #d9f2ea;
+  --qk-focus: #1d4ed8;
+  --lh-gold: #ffd56b;
+  --lh-rose: #a13450;
+  --lh-stroke: #c7d8d0;
+  background: radial-gradient(ellipse at 6% 4%, #ffefac 0%, transparent 36%),
+    radial-gradient(ellipse at 98% 22%, #d0f2ed 0%, transparent 44%), #fffbf2;
+  font-size: 1.05rem;
+}
+.lh .qk-wrap { width: min(980px, 100%); }
+.lh-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 175px;
+  display: flex;
+  align-items: center;
+  padding: 26px clamp(18px, 4.5vw, 42px);
+  padding-right: clamp(102px, 31vw, 280px);
+  overflow: hidden;
+  border-radius: 26px;
+  background: linear-gradient(115deg, #104f56, #147d79);
+  color: #fff;
+  box-shadow: 0 6px 0 #083d43;
+}
+.lh-hero::before {
+  content: "";
+  position: absolute;
+  width: 360px;
+  aspect-ratio: 1;
+  right: -40px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: repeating-radial-gradient(circle, transparent 0 18px, #ffffff1c 19px 20px);
+  mask-image: radial-gradient(circle, #000, transparent 72%);
+  pointer-events: none;
+}
+.lh-hero-copy { z-index: 1; }
+.lh-hero h1 {
+  margin: 0;
+  font-size: clamp(2.4rem, 9vw, 4.6rem);
+  line-height: .95;
+  letter-spacing: -.075em;
+}
+.lh-hero p {
+  margin: .55em 0 0;
+  color: #fff0af;
+  font-size: clamp(1rem, 3.1vw, 1.45rem);
+  font-weight: 800;
+}
+.lh-hero-art {
+  position: absolute;
+  width: clamp(86px, 24vw, 184px);
+  inset: 50% clamp(6px, 6vw, 74px) auto auto;
+  transform: translateY(-50%) rotate(11deg);
+  pointer-events: none;
+  filter: drop-shadow(5px 9px 0 #0c514ecc);
+}
+.lh-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 19px 0 22px;
+}
+.lh-nav a {
+  display: grid;
+  place-items: center;
+  min-height: 54px;
+  padding: 8px;
+  border: 2px solid var(--lh-stroke);
+  border-radius: 15px;
+  background: #fff;
+  color: var(--qk-ink);
+  text-align: center;
+  text-decoration: none;
+  font-weight: 900;
+  line-height: 1.19;
+  touch-action: manipulation;
+}
+.lh-nav a[aria-current], .lh-nav a:hover {
+  border-color: var(--qk-accent);
+  color: var(--qk-accent-shelf);
+}
+.lh-nav a[aria-current] {
+  background: var(--qk-accent-soft);
+  box-shadow: inset 0 -4px 0 var(--qk-accent);
+}
+.lh-heading { margin: 0 0 14px; }
+.lh-heading h2 {
+  margin: 0;
+  font-size: clamp(1.65rem, 5.5vw, 2.35rem);
+  letter-spacing: -.045em;
+  line-height: 1.15;
+}
+.lh-heading p { margin: .4em 0 0; color: var(--qk-muted); }
+.lh-explore-intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 15px; margin-bottom: 14px; }
+.lh-explore-intro .lh-heading { margin: 0; }
+.lh-explore-intro button { flex: none; }
+.lh-reading-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 5px 12px; margin-bottom: 9px; }
+.lh-study-grid, .lh-round-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  gap: 15px;
+  align-items: start;
+}
+.lh-study-grid {
+  grid-template-areas: "clock live" "clock extras";
+  grid-template-rows: auto 1fr;
+}
+.lh-study-grid .lh-clock-panel { grid-area: clock; }
+.lh-reading-panel { grid-area: live; }
+.lh-clock-panel, .lh-reading-panel, .lh-response, .lh-rules article {
+  min-width: 0;
+  border: 2px solid var(--lh-stroke);
+  border-radius: 21px;
+  background: #fff;
+}
+.lh-clock-panel {
+  display: grid;
+  justify-items: center;
+  padding: clamp(9px, 2vw, 16px);
+  background: linear-gradient(150deg, #ecfaf2, #e2f3eb);
+}
+.lh-clock { width: 100%; }
+.lh-dial { display: block; width: 100%; height: auto; margin-inline: auto; }
+.lh-clock-panel .lh-dial { max-width: 306px; }
+.lh-clock-controls { margin: 5px auto 0; max-width: 385px; }
+.lh-clock-controls .qk-btn {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 7px 10px;
+}
+.lh-clock-controls [aria-pressed="true"], .lh-examples [aria-pressed="true"] {
+  background: var(--qk-accent-soft);
+  color: var(--qk-accent-shelf);
+  border-color: var(--qk-accent);
+}
+.lh-reading-panel, .lh-response, .lh-question-header { padding: clamp(13px, 2.8vw, 22px); }
+.lh-round { scroll-margin-top: 12px; }
+.lh-round-grid { grid-template-areas: "clock prompt" "clock response"; grid-template-rows: auto 1fr; gap: 9px 15px; }
+.lh-round-grid .lh-clock-panel { grid-area: clock; }
+.lh-question-header { grid-area: prompt; min-width: 0; border: 2px solid var(--lh-stroke); border-radius: 21px; background: #fff; }
+.lh-round-grid .lh-response { grid-area: response; }
+.lh-reading-panel h3 {
+  margin: 0;
+  font-size: clamp(1.25rem, 3.6vw, 1.55rem);
+  line-height: 1.2;
+}
+.lh-digital {
+  display: inline-block;
+  padding: 2px 13px;
+  border-radius: 11px;
+  background: var(--lh-gold);
+  color: #2b2634;
+  font-size: 1.62rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em;
+}
+.lh-say {
+  margin: 0 0 10px;
+  font-weight: 950;
+  font-size: clamp(1.4rem, 4.7vw, 2.15rem);
+  line-height: 1.14;
+  letter-spacing: -.045em;
+  overflow-wrap: break-word;
+}
+.lh-tail { color: var(--qk-accent); }
+.lh-menos { color: var(--lh-rose); }
+.lh-tip {
+  margin: 0 0 12px;
+  font-weight: 680;
+  color: var(--qk-muted);
+}
+.lh-listen-line { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.lh-listen { min-height: 48px; padding: 8px 13px; }
+.lh-speech-status { font-size: .94rem; font-weight: 680; color: var(--qk-muted); }
+.lh-source-examples {
+  grid-area: extras;
+  align-self: start;
+  min-width: 0;
+  padding: 0 4px;
+}
+.lh .lh-source-examples h3 { margin: 0; font-size: 1.02rem; }
+.lh-examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+.lh-examples button { min-width: 64px; min-height: 48px; padding: 7px 11px; font-variant-numeric: tabular-nums; }
+.lh-rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.lh-rules article { padding: 13px 15px; border-top: 5px solid var(--lh-gold); }
+.lh-rules article:nth-child(2) { border-top-color: #147d79; }
+.lh-rules article:nth-child(3) { border-top-color: var(--lh-rose); }
+.lh-rules strong { font-size: 1.14rem; }
+.lh-rules p { margin: 3px 0 0; color: var(--qk-muted); }
+
+.lh-minute-guide {
+  margin-top: 14px;
+  padding: 0 13px 8px;
+  border: 2px solid var(--lh-stroke);
+  border-radius: 18px;
+  background: #fff;
+}
+.lh-minute-guide summary { min-height: 50px; padding-block: 12px; font-weight: 900; cursor: pointer; }
+.lh-minute-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr)); gap: 8px; }
+.lh-minute-map button { justify-content: flex-start; text-align: left; min-height: 52px; padding: 7px 9px; }
+.lh-minute-number { color: var(--qk-accent); font-variant-numeric: tabular-nums; }
+
+.lh-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.lh-launch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  width: 100%;
+  min-height: 100px;
+  padding: 16px;
+  border: 2px solid var(--lh-stroke);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 4px 0 #bfd8cc;
+  color: var(--qk-ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.lh-launch:hover { border-color: var(--qk-accent); }
+.lh-launch-title { font-size: 1.14rem; font-weight: 900; line-height: 1.2; }
+.lh-launch-copy { grid-row: 2; color: var(--qk-muted); font-size: .93rem; line-height: 1.35; }
+.lh-launch-arrow { grid-column: 2; grid-row: 1 / span 2; color: var(--qk-accent); font-size: 1.4rem; font-weight: 900; }
+.lh-round-back { min-height: 48px; margin-bottom: 14px; }
+.lh-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; margin-bottom: 10px; }
+.lh-streak { padding: 2px 9px; border-radius: 12px; background: var(--lh-gold); font-size: .87rem; font-weight: 900; }
+.lh-tickets { display: flex; gap: 4px; width: 100%; }
+.lh-tickets span { flex: 1; min-width: 0; height: 8px; border-radius: 99px; background: #d9e4dd; }
+.lh-tickets .is-current { background: var(--lh-gold); }
+.lh-tickets .is-done { background: var(--qk-accent); }
+.lh-round-question { font-size: 1.35rem; line-height: 1.17; margin: 0; }
+.lh-round-question + .lh-say { margin-top: 8px; }
+.lh-answers { display: grid; gap: 8px; }
+.lh-answers button, .lh-response [data-next] { width: 100%; }
+.lh-answers [data-choice] { text-align: left; justify-content: flex-start; }
+.lh-answers button.is-correct { border-color: var(--qk-good); background: var(--qk-good-bg); opacity: 1; }
+.lh-answers button.is-miss { border-color: var(--qk-bad); background: var(--qk-bad-bg); opacity: 1; }
+.lh-response [data-next] { margin-top: 12px; }
+.lh-feedback .lh-listen-line { margin-top: 10px; }
+.lh-correction { color: var(--qk-ink); }
+.lh-challenge-start { background: linear-gradient(145deg, white, #fff5d2); }
+.lh-challenge-start button { margin-top: 10px; }
+.lh-best { font-weight: 850; color: var(--qk-accent-shelf); }
+.lh .lh-result h3 { margin-bottom: 6px; font-size: 1.4rem; }
+@media (max-width: 650px) {
+  .lh-study-grid, .lh-round-grid, .lh-levels { grid-template-columns: minmax(0, 1fr); }
+  .lh-study-grid { grid-template-areas: "live" "clock" "extras"; grid-template-rows: auto; }
+  .lh-round-grid { grid-template-areas: "prompt" "clock" "response"; grid-template-rows: auto; }
+  .lh-rules { grid-template-columns: minmax(0, 1fr); }
+  .lh-hero { min-height: 136px; }
+  .lh-clock-panel .lh-dial { max-width: 246px; }
+}
+@media (max-width: 470px) {
+  .lh-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lh .qk-wrap { padding-inline: max(12px, env(safe-area-inset-left)); }
+}

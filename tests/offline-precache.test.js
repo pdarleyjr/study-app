@@ -9,7 +9,7 @@ const path = require("node:path");
 const ROOT = path.join(__dirname, "..");
 const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
 const PRECACHE = JSON.parse(sw.match(/var PRECACHE = (\[[\s\S]*?\]);/)[1]);
-const NEW_FOLDERS = ["todays-plan", "fractions-review", "sacraments-quest", "matter-lab", "wild-robot-quest", "spanish-unit2", "ave-maria", "sentence-express", "vessels-and-vestments"];
+const NEW_FOLDERS = ["todays-plan", "fractions-review", "sacraments-quest", "matter-lab", "wild-robot-quest", "spanish-unit2", "ave-maria", "sentence-express", "vessels-and-vestments", "second-grade/spanish-hours"];
 
 function localRefs(htmlFile) {
   const html = fs.readFileSync(path.join(ROOT, htmlFile), "utf8");
@@ -41,8 +41,8 @@ test("homework photos are precached for offline checking", () => {
 });
 
 test("cache name was bumped for this release", () => {
-  // v8: Spanish Quest Unit 2 (spanish-unit2/) added on Nov 15, 2026. v9: Ave María Quest (ave-maria/) on Nov 16. v10: its Fill in the blank game. v11: Lantern catch + Light the window. v12: Sentence Express (Dec 2). v13: Sentence Express playtest CSS fixes. v14: Vessels and Vestments.
-  assert.match(sw, /var CACHE = "studyquest-v14";/);
+  // v8: Spanish Quest Unit 2 (spanish-unit2/) added on Nov 15, 2026. v9: Ave María Quest (ave-maria/) on Nov 16. v10: its Fill in the blank game. v11: Lantern catch + Light the window. v12: Sentence Express (Dec 2). v13: Sentence Express playtest CSS fixes. v14: Vessels and Vestments. v15: Las horas.
+  assert.match(sw, /var CACHE = "studyquest-v15";/);
 });
 
 test("Spanish Unit 2 guide is precached and linked from the 5th grade dashboard", () => {
@@ -60,4 +60,11 @@ test("Sentence Express is precached and first in the dashboard's Coming up secti
   assert.ok(dash.includes('href="../sentence-express/"'), "dashboard links to ../sentence-express/");
   assert.ok(dash.includes('data-best="sentence-express"'), "dashboard shows the Sentence Express best score");
   assert.ok(dash.indexOf('href="../sentence-express/"') < dash.indexOf('href="../ave-maria/"'), "the upcoming test comes first");
+});
+test("Las horas is linked from second grade and has a separate best score", () => {
+  const second = fs.readFileSync(path.join(ROOT, "second-grade/index.html"), "utf8");
+  const fifth = fs.readFileSync(path.join(ROOT, "fifth-grade/index.html"), "utf8");
+  assert.ok(second.includes('href="spanish-hours/"'));
+  assert.ok(second.includes('data-best="spanish-hours"'));
+  assert.ok(!fifth.includes("spanish-hours"));
 });
