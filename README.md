@@ -8,7 +8,7 @@ Everything is plain HTML, CSS and JavaScript. There is no build step and no serv
 The home page (`index.html`) shows two big grade cards:
 
 - **5th Grade Study Guides** opens `fifth-grade/index.html`, which shows Today's Plan (while it is active), the newer guides (see "Newer 5th-grade guides" below) and the seven original 5th-grade games below. Those games stay at their original URLs (for example `math-mission/`), so old bookmarks and home-screen links still work.
-- **2nd Grade Study Guides** opens `second-grade/index.html`, which lists the 2nd-grade games. New 2nd-grade games live under `second-grade/<guide>/`.
+- **2nd Grade Study Guides** opens `second-grade/index.html`, which lists Spanish Days of the Week and Las horas. New 2nd-grade games live under `second-grade/<guide>/`.
 
 | Game | Folder | What it covers |
 | --- | --- | --- |
